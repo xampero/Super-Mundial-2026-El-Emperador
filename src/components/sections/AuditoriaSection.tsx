@@ -237,7 +237,7 @@ export function AuditoriaSection() {
             <br />
             👁️ Todos los jugadores pueden ver el historial de cambios para garantizar transparencia.
             <br />
-            ⛔ Si detectás apuestas cambiadas después del inicio del partido, revisá la columna "Tipo" = <span style={{ color: '#ffa500' }}>✏️ Cambio</span>.
+            ⛔ Si detectas apuestas cambiadas después del inicio del partido, revisa la columna "Tipo" = <span style={{ color: '#ffa500' }}>✏️ Cambio</span>.
           </div>
         </div>
       )}

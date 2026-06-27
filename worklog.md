@@ -159,3 +159,28 @@ Stage Summary:
 - Visual style now much closer to FIFA/FC per VLM analysis
 - All real user data intact (8 players, 66 matches, Bs 400 pozo)
 - Firebase connection still preserved exactly
+
+---
+Task ID: R3
+Agent: main (Z.ai Code)
+Task: Cambios puntuales de forma — textos latino, bug hero, honores nuevos, footer, eliminatorias
+
+Work Log:
+- Bug crítico NextMatchHero: mostraba "Argelia vs Austria" en vez de "Panamá vs Inglaterra 5PM". Causa: el filtro no distinguía partidos locked-but-future de locked-and-live. Fix: usar hora real (MATCH_TIMES map, g_L_4=17:00 hora Bolivia) y excluir partidos cuyo kick-off ya pasó (ko <= now). Conversión UTC explícita con offset Bolivia (-4) para que funcione en cualquier zona horaria del navegador.
+- Eliminada la hora inventada "18:00 KICK-OFF · HORA LOCAL"; ahora solo muestra HH:MM real cuando existe en MATCH_TIMES, y "a la espera del kick-off" cuando no.
+- Textos voseo→tuteo (español latino): "Ingresá"→"Ingresa", "Hacé"→"Haz", "Volvé"→"Vuelve", "podés"→"puedes", "revisá"→"revisa", "detectás"→"detectas", "querés"→"quieres", "vos"→"tú", "Mirás"→"Miras", "seleccioná"→"selecciona", "solo ves"→"solo puedes ver", "(vos)"→"(tú)", "✏️ vos"→"✏️ tú".
+- Footer: quitado "Hecho con Firebase + Next.js · Honores gracisos incluidos 🏅". Ahora solo "⚽ Super Mundial 2026 — El Emperador".
+- 3 honores nuevos gracisos: 💍 CASADO CON EL LOCAL (más apuestas por local), 💔 ESPERANZA ROTA (mayor racha de partidos fallidos), 🚌 VISITANTE PROFESIONAL (más apuestas por visitante). Con footers ridículos ("Registro Civil de Matrimonios Deportivos", "Liga de Corazones Rotos y Promesas Incumplidas (filial La Paz)", "Sindicato Único de Viajeros, Visitantes y Nómades Deportivos").
+- Eliminatorias: añadida función setElimTeam al store + panel "👑 DEFINIR CLASIFICADOS" en MatchCard para admin (dropdowns con los 48 equipos cuando t1/t2 = "Por definir"). Verificado: cargué México como local del primer 32avo y se persistió a Firebase.
+- Badge de partidos "Por definir" corregido: ahora muestra "Equipos por definir" en vez de "⏰ Puedes apostar".
+- Verificado con Agent Browser (fresh session): 0 errores runtime, hero muestra "PRÓXIMO PARTIDO — Panamá vs Inglaterra — HOY 17:00 — 27-JUN · HORA BOLIVIA", 3 honores nuevos con ganadores reales, footer limpio, panel de definir clasificados funciona para admin.
+- Lint: 0 errores, 0 warnings.
+- Firebase intacto, datos del usuario intactos (8 jugadores, 66 partidos, Bs 400).
+
+Stage Summary:
+- 5 cambios puntuales completados sin tocar funcionalidad existente
+- Bug del próximo partido corregido (Panamá vs Inglaterra 5PM Bolivia)
+- Textos en español latino (tuteo boliviano)
+- 3 honores nuevos gracisos añadidos
+- Footer limpio
+- Eliminatorias: admin puede definir clasificados manualmente

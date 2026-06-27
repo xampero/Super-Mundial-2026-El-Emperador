@@ -60,6 +60,7 @@ type Store = {
   savePred: (mid: MatchId, player: string, val: string) => Promise<void>;
   saveResult: (mid: MatchId, g1: number, g2: number) => Promise<void>;
   lockMatch: (mid: MatchId, lock: boolean) => Promise<void>;
+  setElimTeam: (mid: MatchId, side: 't1' | 't2', team: string) => Promise<void>;
   addPlayer: (name: string) => Promise<void>;
   removePlayer: (name: string) => Promise<void>;
   setPozoAporte: (v: number) => Promise<void>;
@@ -193,7 +194,7 @@ export const useGame = create<Store>((set, get) => ({
       set({ _mainUnsub: unsub });
     } catch (e) {
       console.error(e);
-      set({ sync: 'err', syncMsg: 'Error de conexión — revisá tu internet' });
+      set({ sync: 'err', syncMsg: 'Error de conexión — revisa tu internet' });
     }
   },
 
@@ -271,6 +272,20 @@ export const useGame = create<Store>((set, get) => ({
       mid,
       partido: target ? `${target.t1} vs ${target.t2}` : '?',
       accion: lock ? 'CERRADO ⛔' : 'ABIERTO ✅',
+    }, get().myName);
+  },
+
+  setElimTeam: async (mid, side, team) => {
+    if (!get().isAdmin) return;
+    const S = get().S;
+    const field = `eM.${mid}.${side}`;
+    const target = S.eM[mid];
+    await updateDoc(MAIN_REF, { [field]: team });
+    const other = side === 't1' ? target?.t2 : target?.t1;
+    await logAudit('lock', {
+      mid,
+      partido: `${side === 't1' ? team : other} vs ${side === 't2' ? team : other}`,
+      accion: `Definió ${side === 't1' ? 'local' : 'visitante'}: ${team}`,
     }, get().myName);
   },
 

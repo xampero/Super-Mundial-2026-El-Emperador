@@ -75,7 +75,7 @@ export function RulesSection() {
       <RulesCard>
         <div className="text-xs text-foreground leading-relaxed">
           <p className="mb-1.5">
-            🔒 Antes de que se juegue un partido, solo ves si alguien ya cargó su predicción (<span style={{ color: 'var(--pitch-green)' }}>✓ listo</span>) pero no el marcador exacto.
+            🔒 Antes de que se juegue un partido, solo puedes ver si alguien ya cargó su predicción (<span style={{ color: 'var(--pitch-green)' }}>✓ listo</span>) pero no el marcador exacto.
           </p>
           <p className="mb-1.5">
             🏁 Una vez cargado el resultado, se revelan todas las predicciones con su puntaje.

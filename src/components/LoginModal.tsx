@@ -61,7 +61,7 @@ export function LoginModal() {
         {tab === 'player' ? (
           <div>
             <p className="text-[13px] text-muted-ink mb-4 leading-relaxed">
-              Ingresá tu nombre para guardar tus predicciones sincronizadas con todos.
+              Ingresa tu nombre para guardar tus predicciones sincronizadas con todos.
             </p>
             <Input
               type="text"
@@ -86,7 +86,7 @@ export function LoginModal() {
               Entrar al JUEGO →
             </Button>
             <div className="mt-2.5 text-[10px] text-muted-ink">
-              Si ya participaste, ingresá el mismo nombre.
+              Si ya participaste, ingresa el mismo nombre.
             </div>
           </div>
         ) : (

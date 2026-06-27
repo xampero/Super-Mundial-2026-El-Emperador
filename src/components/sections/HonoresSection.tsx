@@ -36,7 +36,7 @@ export function HonoresSection() {
     <div className="pt-1 pb-6">
       <SectionTitle>🏅 Premios & Honores</SectionTitle>
       <div className="text-xs text-muted-ink mb-3.5">
-        Hacé click en "Ver certificado" para el diploma de cada ganador. Los honores en rojo son los más rascas 👀.
+        Haz click en "Ver certificado" para el diploma de cada ganador. Los honores en rojo son los más rascas 👀.
       </div>
 
       {/* Honors grid */}

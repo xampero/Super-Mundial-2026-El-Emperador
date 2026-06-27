@@ -83,7 +83,7 @@ export default function Page() {
 function Footer() {
   return (
     <footer
-      className="mt-auto px-5 py-4 text-center text-[11px] text-muted-ink"
+      className="mt-auto px-5 py-4 text-center"
       style={{
         background: 'rgba(4,8,14,.92)',
         borderTop: '1px solid var(--edge)',
@@ -92,8 +92,7 @@ function Footer() {
       <div className="max-w-[1100px] mx-auto">
         <span className="font-display tracking-wider text-[var(--gold)]">
           ⚽ Super Mundial 2026 — El Emperador
-        </span>{' '}
-        · Hecho con Firebase + Next.js · Honores gracisos incluidos 🏅
+        </span>
       </div>
     </footer>
   );

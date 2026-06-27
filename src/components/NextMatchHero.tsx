@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useGame } from '@/hooks/useGame';
-import { GM, EROUNDS } from '@/data/tournament';
+import { GM, EROUNDS, MATCH_TIMES } from '@/data/tournament';
 import { parseMatchDate } from '@/lib/dates';
 import type { MatchData } from '@/lib/types';
 
@@ -21,15 +21,35 @@ type FlatMatch = {
 };
 
 /**
- * Parse a match date string ("11 Jun" / "19 Jul · MetLife NJ") into a Date
- * fixed at 18:00 local time on that day. Returns null if unparseable.
- * parseMatchDate gives us noon; we move it to the 18:00 kick-off slot.
+ * Resolve the kick-off Date for a match, in hora Bolivia (America/La_Paz,
+ * UTC-4 year-round, no DST). Uses the real time from MATCH_TIMES when
+ * available; otherwise falls back to noon Bolivia time. Returns null if
+ * the date string can't be parsed.
+ *
+ * We build the Date from UTC components (offset +4) so the comparison
+ * against `now` (which is UTC internally) is correct regardless of the
+ * browser's local timezone.
  */
-function matchKickoff(raw: string): Date | null {
-  const d = parseMatchDate(raw);
-  if (!d) return null;
-  d.setHours(18, 0, 0, 0);
-  return d;
+function matchKickoff(raw: string, id: string): Date | null {
+  const local = parseMatchDate(raw);
+  if (!local) return null;
+  // parseMatchDate gives us a Date at noon in the browser's local tz.
+  // Extract the Y/M/D and rebuild as UTC with the Bolivia offset (-4).
+  const y = local.getFullYear();
+  const mo = local.getMonth();
+  const d = local.getDate();
+  const BOLIVIA_OFFSET = 4; // Bolivia is UTC-4, so localHH + 4 = UTC hh
+  const time = MATCH_TIMES[id];
+  let h = 12,
+    mi = 0;
+  if (time) {
+    const [th, tm] = time.split(':').map((x) => parseInt(x, 10));
+    if (!isNaN(th) && !isNaN(tm)) {
+      h = th;
+      mi = tm;
+    }
+  }
+  return new Date(Date.UTC(y, mo, d, h + BOLIVIA_OFFSET, mi, 0));
 }
 
 /**
@@ -49,10 +69,9 @@ function splitFlag(s: string): { flag: string; name: string } {
   return { flag: flag || '🏳️', name };
 }
 
-// Matches are considered "live" (and shown as EN JUEGO) for up to 3 hours
-// after kick-off, giving the admin a window to load the result before the
-// banner rolls forward to the next match.
-const LIVE_WINDOW_MS = 3 * 60 * 60 * 1000;
+// (The previous LIVE_WINDOW_MS grace period was removed: a match that is
+// `locked` or `done` is now excluded outright from the "próximo" list, so
+// no grace window is needed.)
 
 export function NextMatchHero() {
   const S = useGame((s) => s.S);
@@ -145,13 +164,22 @@ export function NextMatchHero() {
   const nowMs = now.getTime();
 
   // Pick the next match: first upcoming match the user hasn't predicted,
-  // falling back to the first upcoming match if all are predicted. Skip
-  // "Por definir" eliminations and anything more than 3h past kick-off.
+  // falling back to the first upcoming match if all are predicted.
+  // IMPORTANT: a match is "próximo" only if its kick-off time is in the
+  // FUTURE (now < ko). This correctly handles the case where the admin
+  // locks a match before it actually starts — a locked match with a
+  // future kick-off is still "próximo", while a match whose kick-off
+  // already passed (locked or not) is excluded. We also skip "Por
+  // definir" eliminations and finalized matches (with a result).
   const upcoming = matches
-    .map((m) => ({ m, ko: matchKickoff(m.date) }))
+    .map((m) => ({ m, ko: matchKickoff(m.date, m.id) }))
     .filter((x): x is { m: FlatMatch; ko: Date } => x.ko !== null)
     .filter((x) => {
-      if (x.ko.getTime() + LIVE_WINDOW_MS < nowMs) return false;
+      // Skip matches whose kick-off already passed
+      if (x.ko.getTime() <= nowMs) return false;
+      // Skip finalized matches (result loaded)
+      if (x.m.data.g1 !== '' && x.m.data.g2 !== '') return false;
+      // Skip undefined eliminations
       if (x.m.t1 === 'Por definir' || x.m.t2 === 'Por definir') return false;
       return true;
     })
@@ -168,8 +196,9 @@ export function NextMatchHero() {
     // loaded" (early in the knockout phase, when group stage is done but
     // the admin hasn't filled in the R32 matchups yet).
     const hasUpcomingUndefined = matches.some((m) => {
-      const ko = matchKickoff(m.date);
-      if (!ko || ko.getTime() + LIVE_WINDOW_MS < nowMs) return false;
+      const ko = matchKickoff(m.date, m.id);
+      if (!ko) return false;
+      if (ko.getTime() <= nowMs) return false;
       return m.t1 === 'Por definir' || m.t2 === 'Por definir';
     });
 
@@ -200,7 +229,7 @@ export function NextMatchHero() {
           </div>
           <div className="text-xs sm:text-sm mt-1.5" style={{ color: 'var(--muted-ink)' }}>
             {hasUpcomingUndefined
-              ? 'Las llaves eliminatorias aún no fueron cargadas. Volvé en breve.'
+              ? 'Las llaves eliminatorias aún no fueron cargadas. Vuelve en breve.'
               : 'Super Mundial 2026 — El Emperador. ¡Gracias por jugar!'}
           </div>
         </div>
@@ -216,7 +245,7 @@ export function NextMatchHero() {
     );
   }
 
-  const ko = matchKickoff(next.date) as Date;
+  const ko = matchKickoff(next.date, next.id) as Date;
   const ms = ko.getTime() - nowMs;
   const live = ms <= 0;
 
@@ -231,20 +260,28 @@ export function NextMatchHero() {
     secs = Math.floor((ms % 60_000) / 1000);
   }
 
+  // Compare dates in Bolivia time (ko is stored as UTC representing Bolivia
+  // time, so we shift back by 4h to get Bolivia-local Y/M/D).
+  const BOLIVIA_OFFSET_MS = 4 * 3600 * 1000;
+  const koBolivia = new Date(ko.getTime() - BOLIVIA_OFFSET_MS);
+  const nowBolivia = new Date(now.getTime() - BOLIVIA_OFFSET_MS);
   const sameDay =
     !live &&
-    ko.getFullYear() === now.getFullYear() &&
-    ko.getMonth() === now.getMonth() &&
-    ko.getDate() === now.getDate();
+    koBolivia.getFullYear() === nowBolivia.getFullYear() &&
+    koBolivia.getMonth() === nowBolivia.getMonth() &&
+    koBolivia.getDate() === nowBolivia.getDate();
 
-  const hh = String(ko.getHours()).padStart(2, '0');
-  const mm = String(ko.getMinutes()).padStart(2, '0');
+  // Real kick-off time (HH:MM) — only shown when MATCH_TIMES has it.
+  const realTime = MATCH_TIMES[next.id];
+  const hhmm = realTime
+    ? realTime
+    : null;
 
   const a = splitFlag(next.t1);
   const b = splitFlag(next.t2);
   const alreadyPredicted = !!myPreds[next.id];
 
-  const dateLabel = ko.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+  const dateLabel = koBolivia.toLocaleDateString('es-BO', { day: '2-digit', month: 'short' });
 
   return (
     <motion.div
@@ -357,26 +394,28 @@ export function NextMatchHero() {
             </div>
           ) : sameDay ? (
             <div className="text-center">
-              <div className="flex items-center justify-center gap-2 mb-0.5">
+              <div className="flex items-center justify-center gap-2 mb-1">
                 <span
                   className="inline-block w-2.5 h-2.5 rounded-full pulse-dot"
                   style={{ background: 'var(--pitch-green)', boxShadow: '0 0 10px var(--pitch-green)' }}
                 />
                 <span
-                  className="font-display text-base sm:text-lg tracking-[0.35em] uppercase"
+                  className="font-display text-2xl sm:text-3xl tracking-[0.3em] uppercase"
                   style={{ color: 'var(--pitch-green)' }}
                 >
                   Hoy
                 </span>
               </div>
-              <div className="font-display text-4xl sm:text-5xl text-gold-metallic tracking-wider">
-                {hh}:{mm}
-              </div>
+              {hhmm ? (
+                <div className="font-display text-4xl sm:text-5xl text-gold-metallic tracking-wider">
+                  {hhmm}
+                </div>
+              ) : null}
               <div
-                className="text-[10px] uppercase tracking-widest mt-0.5"
+                className="text-[11px] uppercase tracking-widest mt-0.5"
                 style={{ color: 'var(--muted-ink)' }}
               >
-                Kick-off · hora local
+                {dateLabel}{hhmm ? ` · hora Bolivia` : ' · a la espera del kick-off'}
               </div>
             </div>
           ) : (
@@ -390,7 +429,7 @@ export function NextMatchHero() {
                   className="font-display text-[11px] sm:text-xs tracking-[0.35em] uppercase"
                   style={{ color: 'var(--muted-ink)' }}
                 >
-                  Kick-off en
+                  Faltan
                 </span>
               </div>
               <div className="flex items-end justify-center gap-2 sm:gap-3">
@@ -402,7 +441,7 @@ export function NextMatchHero() {
                 className="text-center text-[10px] uppercase tracking-widest mt-1"
                 style={{ color: 'var(--muted-ink)' }}
               >
-                +{secs}s · {dateLabel} · {hh}:{mm}
+                {dateLabel}
               </div>
             </div>
           )}

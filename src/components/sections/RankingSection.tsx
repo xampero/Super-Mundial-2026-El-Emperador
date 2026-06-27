@@ -169,7 +169,7 @@ export function RankingSection() {
                   <Td>
                     <span className="font-bold" style={isMe ? { color: 'var(--neon)' } : undefined}>
                       {s.name}
-                      {isMe && <span className="text-[10px] ml-1 text-[var(--neon)]">✏️ vos</span>}
+                      {isMe && <span className="text-[10px] ml-1 text-[var(--neon)]">✏️ tú</span>}
                     </span>
                     {prize && (
                       <span

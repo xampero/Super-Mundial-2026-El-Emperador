@@ -34,7 +34,7 @@ export function PlayersSection() {
           }}
         >
           <div className="text-[11px] text-[rgba(245,200,66,.7)] mb-2 font-semibold">
-            👑 ADMIN — Podés agregar y quitar jugadores
+            👑 ADMIN — Puedes agregar y quitar jugadores
           </div>
           <div className="flex gap-2 flex-wrap">
             <Input
@@ -91,7 +91,7 @@ export function PlayersSection() {
               >
                 <div className="text-sm font-bold text-foreground mb-1.5">
                   {s.name}
-                  {isMe && <span className="text-[10px] text-[var(--neon)] ml-1">(vos)</span>}
+                  {isMe && <span className="text-[10px] text-[var(--neon)] ml-1">(tú)</span>}
                 </div>
                 <div className="text-[11px] text-muted-ink mb-2">
                   {s.p} pts · {s.ex} exactos

@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useGame } from '@/hooks/useGame';
 import { pts } from '@/lib/scoring';
+import { GROUPS } from '@/data/tournament';
 import { relativeDayLabel, isUpcoming } from '@/lib/dates';
 import type { MatchData, MatchId } from '@/lib/types';
 
@@ -14,6 +15,9 @@ type Props = {
   /** Optional small badge shown at the top-right of the card (e.g. "Grupo A"). */
   groupBadge?: string;
 };
+
+// Flat list of all 48 teams (flag + name) for the elimination-team selector.
+const ALL_TEAMS: string[] = Object.values(GROUPS).flat();
 
 /**
  * Split a team string like "🇦🇷 Argentina" into { flag, name }.
@@ -51,6 +55,7 @@ export function MatchCard({ id, m, isElim, groupBadge }: Props) {
   const savePred = useGame((s) => s.savePred);
   const saveResult = useGame((s) => s.saveResult);
   const lockMatch = useGame((s) => s.lockMatch);
+  const setElimTeam = useGame((s) => s.setElimTeam);
 
   const done = m.g1 !== '' && m.g2 !== '';
   const locked = !!m.locked && !done;
@@ -185,12 +190,12 @@ export function MatchCard({ id, m, isElim, groupBadge }: Props) {
           <span
             className="text-[10px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap"
             style={{
-              background: upcoming ? 'rgba(0,220,255,.1)' : 'rgba(30,58,95,.8)',
-              color: upcoming ? 'var(--neon)' : 'var(--muted-ink)',
-              border: upcoming ? '1px solid rgba(0,220,255,.25)' : 'none',
+              background: upcoming && !pend ? 'rgba(0,220,255,.1)' : 'rgba(30,58,95,.8)',
+              color: upcoming && !pend ? 'var(--neon)' : 'var(--muted-ink)',
+              border: upcoming && !pend ? '1px solid rgba(0,220,255,.25)' : 'none',
             }}
           >
-            {upcoming ? '⏰ Podés apostar' : 'Pendiente'}
+            {pend ? 'Equipos por definir' : upcoming ? '⏰ Puedes apostar' : 'Pendiente'}
           </span>
         )}
         {groupBadge && (
@@ -227,6 +232,48 @@ export function MatchCard({ id, m, isElim, groupBadge }: Props) {
           </span>
         )}
       </div>
+
+      {/* Admin panel — define elimination teams when "Por definir" */}
+      {pend && isAdmin && (
+        <div
+          className="rounded-xl p-2.5 mb-2.5"
+          style={{ background: 'rgba(124,92,255,.06)', border: '1px solid rgba(124,92,255,.25)' }}
+        >
+          <div className="text-[10px] font-bold mb-2" style={{ color: 'var(--violet)' }}>
+            👑 DEFINIR CLASIFICADOS — selecciona los equipos que pasaron a esta llave
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="text-[9px] text-muted-ink font-bold uppercase block mb-1">Local</label>
+              <select
+                value={m.t1 === 'Por definir' ? '' : m.t1}
+                onChange={(e) => e.target.value && setElimTeam(id, 't1', e.target.value)}
+                className="w-full rounded-lg bg-black/40 border border-[var(--edge)] text-foreground text-xs py-1.5 px-2"
+                style={{ fontFamily: 'var(--font-dm-sans)' }}
+              >
+                <option value="">— elegir —</option>
+                {ALL_TEAMS.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[9px] text-muted-ink font-bold uppercase block mb-1">Visitante</label>
+              <select
+                value={m.t2 === 'Por definir' ? '' : m.t2}
+                onChange={(e) => e.target.value && setElimTeam(id, 't2', e.target.value)}
+                className="w-full rounded-lg bg-black/40 border border-[var(--edge)] text-foreground text-xs py-1.5 px-2"
+                style={{ fontFamily: 'var(--font-dm-sans)' }}
+              >
+                <option value="">— elegir —</option>
+                {ALL_TEAMS.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Admin panel */}
       {!done && !pend && isAdmin && (

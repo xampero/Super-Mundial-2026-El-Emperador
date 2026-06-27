@@ -59,7 +59,7 @@ export const HONOR_DEFS: HonorDef[] = [
     key: 'vidente',
     emoji: '🔮',
     title: 'EL BOLA MÁGICA',
-    shortDesc: 'Mirás al futuro y el futuro te debe plata.',
+    shortDesc: 'Miras al futuro y el futuro te debe plata.',
     cls: 'honor-predictor',
     certFooter: 'Asociación de Videntes, Cartomantes y Similares — filial Mundial',
   },
@@ -118,5 +118,34 @@ export const HONOR_DEFS: HonorDef[] = [
     cls: 'honor-ironico',
     funny: true,
     certFooter: 'Asociación de Espectadores Crónicos desde el Sofá (AECS)',
+  },
+
+  // ── 3 HONORES NUEVOS (gracisos) ──
+  {
+    key: 'local',
+    emoji: '💍',
+    title: 'CASADO CON EL LOCAL',
+    shortDesc: 'Siempre apuesta por el equipo de casa. Fidelidad conyugal deportiva.',
+    cls: 'honor-goleador',
+    funny: true,
+    certFooter: 'Registro Civil de Matrimonios Deportivos — partida Nº 2026',
+  },
+  {
+    key: 'corazon',
+    emoji: '💔',
+    title: 'ESPERANZA ROTA',
+    shortDesc: 'Mayor racha de partidos fallidos seguidos. El Mundial le rompió el alma.',
+    cls: 'honor-ironico',
+    funny: true,
+    certFooter: 'Liga de Corazones Rotos y Promesas Incumplidas (filial La Paz)',
+  },
+  {
+    key: 'visitante',
+    emoji: '🚌',
+    title: 'VISITANTE PROFESIONAL',
+    shortDesc: 'Siempre apuesta por el visitante. Vive de maleta y no le gusta la casa.',
+    cls: 'honor-predictor',
+    funny: true,
+    certFooter: 'Sindicato Único de Viajeros, Visitantes y Nómades Deportivos',
   },
 ];

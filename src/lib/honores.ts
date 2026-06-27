@@ -211,6 +211,84 @@ export function computeHonores(S: GameState, PREDS: Predictions): Honor[] {
     funny: true,
   };
 
+  // 12. CASADO CON EL LOCAL — más predicciones apostando por el local (g1 > g2)
+  const localistas = players.map((p) => {
+    let cnt = 0;
+    Object.values(PREDS[p] || {}).forEach((pred) => {
+      if (pred && +pred.g1 > +pred.g2) cnt++;
+    });
+    return { name: p, cnt };
+  });
+  const local = localistas.filter((p) => p.cnt > 0).sort((a, b) => b.cnt - a.cnt)[0];
+  out.local = {
+    key: 'local',
+    emoji: def('local').emoji,
+    title: def('local').title,
+    winner: local && local.cnt > 0 ? local.name : null,
+    desc: `Apostó por el equipo local en ${local?.cnt || 0} partidos. ${def('local').shortDesc}`,
+    stat: `${local?.cnt || 0} apuestas por el local`,
+    cls: def('local').cls,
+    funny: true,
+  };
+
+  // 13. ESPERANZA ROTA — mayor racha de partidos fallidos seguidos (ceros consecutivos)
+  const corazones = players
+    .map((p) => {
+      const preds = PREDS[p] || {};
+      // Build ordered list of finished matches this player predicted
+      const done = Object.entries(allM)
+        .filter(([, m]) => m.g1 !== '')
+        .map(([mid, m]) => ({ mid, m, pred: preds[mid] }))
+        .filter((x) => x.pred);
+      // Sort by date (approx — use matchDay from schedule order, fallback to id)
+      done.sort((a, b) => a.mid.localeCompare(b.mid));
+      let curRacha = 0;
+      let maxRacha = 0;
+      done.forEach(({ mid, m, pred }) => {
+        const v = pts(mid, pred, m.g1, m.g2);
+        if (v === null) return;
+        if (v < 1) {
+          curRacha++;
+          if (curRacha > maxRacha) maxRacha = curRacha;
+        } else {
+          curRacha = 0;
+        }
+      });
+      return { name: p, maxRacha };
+    })
+    .filter((p) => p.maxRacha > 0);
+  const corazon = corazones.sort((a, b) => b.maxRacha - a.maxRacha)[0];
+  out.corazon = {
+    key: 'corazon',
+    emoji: def('corazon').emoji,
+    title: def('corazon').title,
+    winner: corazon && corazon.maxRacha > 0 ? corazon.name : null,
+    desc: `Mayor racha de partidos fallidos seguidos: ${corazon?.maxRacha || 0}. ${def('corazon').shortDesc}`,
+    stat: `${corazon?.maxRacha || 0} partidos fallados al hilo`,
+    cls: def('corazon').cls,
+    funny: true,
+  };
+
+  // 14. VISITANTE PROFESIONAL — más predicciones apostando por el visitante (g2 > g1)
+  const visitantes = players.map((p) => {
+    let cnt = 0;
+    Object.values(PREDS[p] || {}).forEach((pred) => {
+      if (pred && +pred.g2 > +pred.g1) cnt++;
+    });
+    return { name: p, cnt };
+  });
+  const visitante = visitantes.filter((p) => p.cnt > 0).sort((a, b) => b.cnt - a.cnt)[0];
+  out.visitante = {
+    key: 'visitante',
+    emoji: def('visitante').emoji,
+    title: def('visitante').title,
+    winner: visitante && visitante.cnt > 0 ? visitante.name : null,
+    desc: `Apostó por el visitante en ${visitante?.cnt || 0} partidos. ${def('visitante').shortDesc}`,
+    stat: `${visitante?.cnt || 0} apuestas por el visitante`,
+    cls: def('visitante').cls,
+    funny: true,
+  };
+
   // Preserve the order from HONOR_DEFS
   return HONOR_DEFS.map((h) => out[h.key]).filter(Boolean);
 }

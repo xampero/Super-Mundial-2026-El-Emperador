@@ -144,6 +144,18 @@ export const TOURNAMENT_INFO = {
 };
 
 /**
+ * Kick-off times (HH:MM, 24h, hora Bolivia) for specific matches, keyed by
+ * match id (e.g. "g_L_4"). The schedule only carries dates, so this map is
+ * the source of truth for real kick-off times. Matches not listed here fall
+ * back to noon (12:00) as a neutral reference.
+ *
+ * Update this map as the admin confirms real kick-off times.
+ */
+export const MATCH_TIMES: Record<string, string> = {
+  'g_L_4': '17:00', // Panamá vs Inglaterra — 27 Jun, 5PM hora Bolivia
+};
+
+/**
  * Build the initial set of empty matches for a fresh tournament.
  * Used when resetting the game or initializing Firestore.
  */

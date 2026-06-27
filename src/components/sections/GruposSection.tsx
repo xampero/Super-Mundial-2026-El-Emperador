@@ -88,7 +88,7 @@ export function GruposSection() {
           >
             <span className="text-base">⏰</span>
             <span>
-              Los partidos se ordenan automáticamente: <strong>los próximos a jugarse aparecen primero</strong>. Los pasados quedan al final por si querés repasar resultados.
+              Los partidos se ordenan automáticamente: <strong>los próximos a jugarse aparecen primero</strong>. Los pasados quedan al final por si quieres repasar resultados.
             </span>
           </div>
 
