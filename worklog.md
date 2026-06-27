@@ -90,3 +90,72 @@ Stage Summary:
 - Honores renamed and made funny (11 honors with comedic certificates)
 - All real user data intact (8 players, 66 matches, 300 audit logs)
 - Browser-verified interactivity: login, predict, navigate tabs, view certificates, team profiles
+
+---
+Task ID: r2-2
+Agent: general-purpose (NextMatchHero)
+Task: Build src/components/NextMatchHero.tsx — live kickoff countdown banner
+
+Work Log:
+- Read worklog.md to confirm prior context (round 1 built the full app: 9 sections, Firebase sync, smart date ordering, FUT visual style).
+- Read src/lib/dates.ts: confirmed `parseMatchDate(raw)` returns a Date at NOON on the parsed day (or null). For NextMatchHero I need 18:00 kick-off, so I wrap it in a local `matchKickoff()` helper that calls `parseMatchDate` then `setHours(18,0,0,0)`.
+- Read src/data/tournament.ts: GM is `Record<string, [date, t1, t2][]>` for the 12 groups; EROUNDS is `ElimRound[]` with `{id, name, dates, count}`. Elimination matches don't have static teams — `buildInitialMatches()` seeds them with t1/t2 = 'Por definir'. The dates field for elims can be a range ("28 Jun – 3 Jul") which `parseMatchDate` reduces to the START of the range (it splits on `[·.]`, then takes the first two whitespace tokens).
+- Read src/hooks/useGame.ts: store exposes `S` (GameState with `gM`/`eM` records), `PREDS` (Record<player, Record<matchId, {g1,g2}>>), and `myName`. Used the same selectors as MatchCard/GruposSection: `useGame((s) => s.S)` etc.
+- Read src/lib/types.ts: `MatchData = {t1, t2, date, g1, g2, locked?, round?}`. Used as the type for the merged `data` field on each flat match.
+- Read src/app/globals.css: confirmed `.pitch-lines`, `.font-display`, `.text-gold-metallic`, `.text-neon-metallic`, `.pulse-dot` classes and the CSS vars (`--neon`, `--violet`, `--pitch-green`, `--fire`, `--gold`, `--muted-ink`, `--edge`) are all available. Confirmed framer-motion ^12.23.2 is in package.json.
+- Read src/app/page.tsx + TabsNav.tsx: confirmed the Partidos tab renders `GruposSection` (which will host this hero). Page is `'use client'` and the initial tab is `'grupos'`, so NextMatchHero IS server-rendered on first paint → I must keep `now` SSR-safe.
+- Wrote src/components/NextMatchHero.tsx as a single `'use client'` file with `export function NextMatchHero()` (no props):
+  * `matchKickoff(raw)`: wraps `parseMatchDate` and forces 18:00. Returns null if unparseable.
+  * `splitFlag(s)`: walks code points (via `Array.from` to handle surrogate pairs) until the first letter/digit/space, splitting e.g. "🇲🇽 México" → {flag:"🇲🇽", name:"México"} and "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra" → {flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿", name:"Inglaterra"}. Uses `\p{L}\p{N}\s` Unicode property escapes.
+  * `matches` useMemo: builds the full 104-match list from GM (group) + EROUNDS (elim), merging live data from `S.gM`/`S.eM` with the static schedule as fallback. Deps `[S.gM, S.eM]`.
+  * `now` state: `useState<Date | null>(null)` — null on first render (SSR-safe), set to a real Date via a deferred `setTimeout(tick, 0)` + `setInterval(tick, 1000)`. Deferring the first tick avoids the `react-hooks/set-state-in-effect` lint rule (the same rule the existing GoalPop.tsx danced around). Cleanup clears both timers.
+  * While `now === null`, render a minimal loading skeleton (same banner shape, "Cargando próximo partido…") so the SSR HTML matches the first client render.
+  * `next` selection: filter `matches` to those with a parseable kick-off date, whose kick-off is no more than 3h in the past (LIVE_WINDOW_MS grace period so "EN JUEGO" stays visible while the admin loads the result), and whose t1/t2 are NOT 'Por definir'. Sort by kick-off. Then prefer the FIRST one the current user hasn't predicted (`!myPreds[x.m.id]`); fall back to the first upcoming match if all are predicted.
+  * Visual layout: full-width rounded-2xl banner, minHeight 132px, dark gradient base (`#06090f → #0a1322 → #06090f`), `.pitch-lines` overlay at 70% opacity, neon + violet glow blurs in the corners, neon→violet 3px bottom accent bar.
+    - Left: "PRÓXIMO PARTIDO" label in Bebas Neue neon + letter-spacing, plus a green "✓ Predicho" or red "Sin predecir" badge based on whether `myName` has predicted `next.id`. Below it: team1 flag (text-4xl/5xl) + name, a glowing "VS" with infinite opacity pulse (framer-motion keyframes [0.55,1,0.55]), team2 flag + name.
+    - Right: a bordered sub-panel (320px on sm+) holding the countdown. Three states:
+      · `live` (ms ≤ 0): "EN JUEGO" in massive gold-metallic Bebas Neue with a green pulse-dot.
+      · `sameDay` (kick-off is today, not live): "HOY · HH:MM" in gold-metallic with a green pulse-dot — green pulse per spec.
+      · otherwise: "Xd Yh Zm" with each unit as big gold-metallic number + smaller suffix, plus a subtle "+Xs · date · HH:MM" subtitle that ticks every second to make the liveness visible. The whole right panel has a subtle infinite opacity pulse (framer-motion [0.94,1,0.94]).
+  * `motion.div` entrance: `initial={{opacity:0,y:18}} animate={{opacity:1,y:0}}` with 0.5s ease-out on the outer banner. Inner countdown and "VS" have their own infinite pulses (separate motion.divs so they don't conflict with the entrance).
+  * "No upcoming matches" state: when `next` is null, distinguish two sub-cases — (a) tournament truly over (no upcoming matches at all) → "🏆 TORNEO FINALIZADO" with gold-tinted border and gold→neon→violet accent bar; (b) upcoming matches exist but all are 'Por definir' (elimination bracket not yet loaded, e.g. between group stage end and R32 being filled in) → "⏳ PRÓXIMO PARTIDO POR DEFINIR" with neon-tinted styling. Both keep the pitch-lines overlay and entrance animation.
+  * Responsive: outer flex is `flex-col sm:flex-row` so on mobile (<640px) the teams stack on top and the countdown panel goes below; flags shrink from text-5xl to text-4xl; countdown numbers shrink from text-5xl to text-4xl; right panel becomes full-width.
+- Ran `bun run lint` → first run flagged `react-hooks/set-state-in-effect` on the synchronous `setNow(new Date())` in the effect body. Refactored to defer the first tick via `setTimeout(tick, 0)` (the interval handles subsequent ticks). Re-ran lint → 0 errors, 0 warnings.
+- Ran `bunx tsc --noEmit` and grepped for "NextMatchHero" → 0 errors in my file. (Pre-existing TS errors in useGame.ts, ElimSection.tsx, honores.ts, scoring.ts, examples/, skills/ remain, but they are out of scope for this task and were already noted in the EquiposSection worklog entry.)
+- Checked dev.log — clean compilation, no new errors.
+
+Stage Summary:
+- File created: src/components/NextMatchHero.tsx
+- Features: live countdown (Xd Yh Zm, ticks every second), "EN JUEGO" state when ms ≤ 0, "HOY · HH:MM" green-pulse state for same-day kick-offs, "next unpredicated match" selection logic with fallback to first upcoming, "Por definir" skip, 3h live grace window, SSR-safe now state (avoids hydration mismatch), framer-motion entrance + infinite pulse, fully responsive (stacks on mobile), "🏆 Torneo finalizado" state with a separate "⏳ Próximo partido por definir" sub-state for the bracket-transition edge case, prediction-status badge (✓ Predicho / Sin predecir).
+- Lint/tsc status: PASS (0 ESLint errors, 0 TS errors in NextMatchHero.tsx)
+
+---
+Task ID: R2-FINAL
+Agent: main (Z.ai Code)
+Task: Round 2 visual improvements — FUT MatchCard, countdown hero, animations, user-row highlight
+
+Work Log:
+- Analyzed round-1 screenshots with VLM skill: identified cluttered cells, missing FUT branding, weak hierarchy
+- Launched subagent (r2-2) to build NextMatchHero with live kickoff countdown — DONE (handles all edge cases: SSR, unparseable dates, "Por definir" elims, grace window, all-predicted fallback)
+- Redesigned MatchCard v2: bigger flags separated from team names, FUT rating badge in corner showing user's points, "Tu apuesta cargada/sin apostar" chip, prediction cells tinted by points (gold for 5pts, green for 3pts), framer-motion entrance + hover lift, more padding
+- Added NextMatchHero to top of GruposSection (Por Fecha view only)
+- Upgraded TabsNav: animated underline indicator (layoutId spring), hover color transitions, glow on active tab
+- Added AnimatePresence tab transitions in page.tsx (fade+slide between tabs)
+- Animated podium in RankingSection: staggered entrance, center card (1st place) elevated + scaled, visual order 2nd-1st-3rd
+- Highlighted current user's row in ranking table: neon inset glow + "✏️ vos" label
+- Animated HonoresSection cards: staggered scale-in, hover lift
+- Verified end-to-end with Agent Browser:
+  - Logged in as real player "Helvio" — NextMatchHero shows "PRÓXIMO PARTIDO, ✓ PREDICHO, HOY 18:00" with teams
+  - MatchCard shows big flags (🇩🇿 Argelia VS Austria 🇦🇹), "🔒 En curso" badges, "Helvio ✏️" row
+  - Ranking: Helvio's row has neon inset glow confirmed via getComputedStyle
+  - Cycled all 9 tabs rapidly — zero console errors, zero page errors
+  - Mobile (375px): hero stacks vertically, all elements visible
+  - VLM analysis confirms "se acerca más a FUT con banderas grandes y jerarquía visual"
+- Lint: 0 errors, 0 warnings
+- Cleaned up: logged out Helvio (cleared localStorage only, did NOT remove from Firestore — he's a real player)
+
+Stage Summary:
+- Round 2 complete: FUT MatchCard v2, NextMatchHero countdown, framer-motion animations on tabs/podium/honores/cards, user-row highlight
+- Visual style now much closer to FIFA/FC per VLM analysis
+- All real user data intact (8 players, 66 matches, Bs 400 pozo)
+- Firebase connection still preserved exactly

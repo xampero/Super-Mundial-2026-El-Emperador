@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '@/hooks/useGame';
 import { LoginModal } from '@/components/LoginModal';
 import { SyncBar } from '@/components/SyncBar';
@@ -48,15 +49,25 @@ export default function Page() {
       <TabsNav active={tab} onChange={setTab} />
 
       <main className="app-main w-full mx-auto max-w-[1100px] px-4 md:px-5">
-        {tab === 'grupos' && <GruposSection />}
-        {tab === 'ranking' && <RankingSection />}
-        {tab === 'dashboard' && <DashboardSection />}
-        {tab === 'honores' && <HonoresSection />}
-        {tab === 'players' && <PlayersSection />}
-        {tab === 'elim' && <ElimSection />}
-        {tab === 'rules' && <RulesSection />}
-        {tab === 'equipos' && <EquiposSection />}
-        {tab === 'auditoria' && <AuditoriaSection />}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={tab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+          >
+            {tab === 'grupos' && <GruposSection />}
+            {tab === 'ranking' && <RankingSection />}
+            {tab === 'dashboard' && <DashboardSection />}
+            {tab === 'honores' && <HonoresSection />}
+            {tab === 'players' && <PlayersSection />}
+            {tab === 'elim' && <ElimSection />}
+            {tab === 'rules' && <RulesSection />}
+            {tab === 'equipos' && <EquiposSection />}
+            {tab === 'auditoria' && <AuditoriaSection />}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       <Footer />

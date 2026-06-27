@@ -1,5 +1,7 @@
 'use client';
 
+import { motion } from 'framer-motion';
+
 export type TabKey =
   | 'ranking'
   | 'dashboard'
@@ -32,9 +34,9 @@ export function TabsNav({
 }) {
   return (
     <nav
-      className="sticky top-[57px] z-[199] flex gap-0 overflow-x-auto"
+      className="sticky top-[57px] z-[199] flex gap-0 overflow-x-auto scroll-slim"
       style={{
-        background: 'rgba(4,8,14,.9)',
+        background: 'rgba(4,8,14,.92)',
         backdropFilter: 'blur(15px)',
         borderBottom: '1px solid var(--edge)',
       }}
@@ -46,14 +48,26 @@ export function TabsNav({
             <button
               key={t.key}
               onClick={() => onChange(t.key)}
-              className="relative whitespace-nowrap px-4 py-3 text-xs font-semibold tracking-wide transition"
+              className="relative whitespace-nowrap px-4 py-3 text-xs font-semibold tracking-wide transition-colors hover:text-foreground"
               style={{
                 color: on ? 'var(--neon)' : 'var(--muted-ink)',
-                borderBottom: on ? '2px solid var(--neon)' : '2px solid transparent',
               }}
             >
               <span className="mr-1">{t.icon}</span>
               {t.label}
+              {/* Animated underline indicator */}
+              {on && (
+                <motion.span
+                  layoutId="tab-underline"
+                  className="absolute left-0 right-0 bottom-0 rounded-t-full"
+                  style={{
+                    height: 3,
+                    background: 'linear-gradient(90deg, var(--neon), var(--violet))',
+                    boxShadow: '0 0 12px rgba(0,220,255,.5)',
+                  }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+                />
+              )}
             </button>
           );
         })}

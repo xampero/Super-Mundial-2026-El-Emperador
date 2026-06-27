@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useGame } from '@/hooks/useGame';
 import { statsV2, calcPozo } from '@/lib/scoring';
 
@@ -11,6 +12,7 @@ import { statsV2, calcPozo } from '@/lib/scoring';
 export function RankingSection() {
   const S = useGame((s) => s.S);
   const PREDS = useGame((s) => s.PREDS);
+  const myName = useGame((s) => s.myName);
 
   const data = useMemo(() => {
     const list = (S.players || [])
@@ -74,10 +76,21 @@ export function RankingSection() {
         {list.slice(0, 3).map((s, i) => {
           const pct = Math.round((s.p / max) * 100);
           const prize = prizeAmts[i] > 0 ? `Bs${prizeAmts[i].toLocaleString()}` : '';
+          // Podium order: 2nd, 1st, 3rd (so the winner is in the middle, tallest)
+          const visualOrder = [1, 0, 2];
+          const isCenter = i === 0;
           return (
-            <div
+            <motion.div
               key={s.name}
+              initial={{ opacity: 0, y: 24, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.4, delay: 0.1 + i * 0.1, ease: 'easeOut' }}
               className={`rounded-2xl p-4 text-center relative overflow-hidden ${podStyles[i] || ''}`}
+              style={{
+                order: visualOrder[i],
+                transform: isCenter ? 'translateY(-6px) scale(1.02)' : undefined,
+                zIndex: isCenter ? 2 : 1,
+              }}
             >
               <div className="text-2xl mb-1.5">{medals[i] || '🏅'}</div>
               <div className="text-sm font-bold text-foreground mb-1 truncate">{s.name}</div>
@@ -110,7 +123,7 @@ export function RankingSection() {
                   }}
                 />
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
@@ -136,13 +149,28 @@ export function RankingSection() {
               const posClass =
                 i === 0 ? 'pos-1' : i === 1 ? 'pos-2' : i === 2 ? 'pos-3' : '';
               const prize = prizeAmts[i] > 0 ? `Bs${prizeAmts[i].toLocaleString()}` : '';
+              const isMe = s.name === myName;
               return (
-                <tr key={s.name} className="hover:bg-white/[0.02]">
+                <tr
+                  key={s.name}
+                  className="hover:bg-white/[0.02] transition-colors"
+                  style={
+                    isMe
+                      ? {
+                          background: 'rgba(0,220,255,.06)',
+                          boxShadow: 'inset 3px 0 0 var(--neon)',
+                        }
+                      : undefined
+                  }
+                >
                   <Td>
                     <PosBadge n={i + 1} cls={posClass} />
                   </Td>
                   <Td>
-                    <span className="font-bold">{s.name}</span>
+                    <span className="font-bold" style={isMe ? { color: 'var(--neon)' } : undefined}>
+                      {s.name}
+                      {isMe && <span className="text-[10px] ml-1 text-[var(--neon)]">✏️ vos</span>}
+                    </span>
                     {prize && (
                       <span
                         className="ml-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full"

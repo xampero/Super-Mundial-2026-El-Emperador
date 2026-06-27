@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useGame } from '@/hooks/useGame';
 import { GM, GROUPS } from '@/data/tournament';
 import { MatchCard } from '@/components/MatchCard';
+import { NextMatchHero } from '@/components/NextMatchHero';
 import { groupByDateSmart, relativeDayLabel, isUpcoming } from '@/lib/dates';
 
 type View = 'fecha' | 'grupo';
@@ -41,6 +43,9 @@ export function GruposSection() {
 
   return (
     <div className="pt-1 pb-6">
+      {/* Countdown hero — only on "Por Fecha" view */}
+      {view === 'fecha' && <NextMatchHero />}
+
       {/* View switcher */}
       <div
         className="flex gap-1.5 mb-3 rounded-xl p-1 max-w-md"
@@ -87,11 +92,16 @@ export function GruposSection() {
             </span>
           </div>
 
-          {dateGroups.map((grp) => {
+          {dateGroups.map((grp, gi) => {
             const doneCount = grp.matches.filter((m) => m.data.g1 !== '').length;
             const upcoming = isUpcoming(grp.date);
             return (
-              <div key={grp.date}>
+              <motion.div
+                key={grp.date}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: Math.min(gi * 0.04, 0.4) }}
+              >
                 <div className="flex items-center justify-between my-3 mx-1">
                   <div className="flex items-baseline gap-2">
                     <span
@@ -126,7 +136,7 @@ export function GruposSection() {
                     <MatchCard id={m.id} m={m.data} groupBadge={`Grupo ${m.g}`} />
                   </div>
                 ))}
-              </div>
+              </motion.div>
             );
           })}
         </>

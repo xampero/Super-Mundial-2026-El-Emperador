@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useGame } from '@/hooks/useGame';
 import { computeHonores } from '@/lib/honores';
 import { statsV2 } from '@/lib/scoring';
@@ -43,13 +44,17 @@ export function HonoresSection() {
         className="grid gap-2.5 mb-4"
         style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}
       >
-        {honores.map((h) => {
+        {honores.map((h, hi) => {
           const hasWinner = !!h.winner;
           const isFunny = (h as any).funny;
           return (
-            <div
+            <motion.div
               key={h.key}
-              className="rounded-2xl p-3.5 text-center relative overflow-hidden transition hover:-translate-y-0.5"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3, delay: Math.min(hi * 0.04, 0.4) }}
+              whileHover={{ y: -3, scale: 1.02 }}
+              className="rounded-2xl p-3.5 text-center relative overflow-hidden cursor-default"
               style={{
                 background: 'var(--card-panel)',
                 border: `1px solid ${isFunny ? 'rgba(255,79,106,.25)' : 'var(--edge)'}`,
@@ -88,7 +93,7 @@ export function HonoresSection() {
                   📜 Ver certificado
                 </button>
               )}
-            </div>
+            </motion.div>
           );
         })}
       </div>
