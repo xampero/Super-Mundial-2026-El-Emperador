@@ -1,0 +1,2002 @@
+     1→<!DOCTYPE html>
+     2→<html lang="es">
+     3→<head>
+     4→<meta charset="UTF-8">
+     5→<meta name="viewport" content="width=device-width, initial-scale=1.0">
+     6→<title>⚽ Super Mundial 2026 - El Emperador</title>
+     7→<link rel="preconnect" href="https://fonts.googleapis.com">
+     8→<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+     9→<style>
+    10→*{box-sizing:border-box;margin:0;padding:0}
+    11→:root{
+    12→  --dark:#04080e;--dark2:#080f1c;--card:rgba(10,18,35,.9);
+    13→  --border:rgba(0,220,255,.13);--gold:#f5c842;--gold2:#ffe98a;
+    14→  --neon:#00dcff;--purple:#7c5cff;--green:#00ff9d;--red:#ff4f6a;
+    15→  --text:#eef4ff;--muted:#6a8aad;--silver:#9ab0c8;--bronze:#c47a3a;
+    16→}
+    17→html{scroll-behavior:smooth}
+    18→body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);font-size:14px;min-height:100vh;overflow-x:hidden;}
+    19→body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    20→  background:radial-gradient(ellipse 80% 60% at 10% 5%,rgba(0,220,255,.07) 0%,transparent 60%),
+    21→  radial-gradient(ellipse 60% 50% at 90% 10%,rgba(124,92,255,.09) 0%,transparent 55%),
+    22→  radial-gradient(ellipse 50% 40% at 50% 100%,rgba(245,200,66,.04) 0%,transparent 50%);}
+    23→
+    24→/* SYNC BANNER */
+    25→.sync-bar{display:flex;align-items:center;gap:8px;padding:7px 18px;font-size:11px;font-weight:700;letter-spacing:.4px;transition:all .3s;}
+    26→.sync-bar.ok{background:rgba(0,255,157,.08);border-bottom:1px solid rgba(0,255,157,.2);color:var(--green);}
+    27→.sync-bar.loading{background:rgba(0,220,255,.06);border-bottom:1px solid rgba(0,220,255,.15);color:var(--neon);}
+    28→.sync-bar.err{background:rgba(255,79,106,.08);border-bottom:1px solid rgba(255,79,106,.2);color:var(--red);}
+    29→.sync-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+    30→.sync-bar.ok .sync-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+    31→.sync-bar.loading .sync-dot{background:var(--neon);animation:pulse .8s infinite;}
+    32→.sync-bar.err .sync-dot{background:var(--red);}
+    33→@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    34→
+    35→/* NOMBRE MODAL */
+    36→.name-modal{display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:16px;}
+    37→.name-modal.open{display:flex;}
+    38→.name-box{background:#080f1c;border:1px solid var(--border);border-radius:20px;padding:28px 24px;max-width:360px;width:100%;text-align:center;}
+    39→.name-box h2{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:1.5px;color:var(--gold);margin-bottom:8px;}
+    40→.name-box p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+    41→.name-box input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 14px;font-size:15px;font-family:'DM Sans',sans-serif;font-weight:700;text-align:center;margin-bottom:12px;}
+    42→.name-box input:focus{outline:none;border-color:rgba(0,220,255,.5);}
+    43→
+    44→/* HEADER */
+    45→.hdr{position:sticky;top:0;z-index:200;background:rgba(4,8,14,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px;}
+    46→.hdr-logo{font-family:'Bebas Neue',cursive;font-size:28px;letter-spacing:2px;background:linear-gradient(90deg,var(--neon),#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    47→.hdr-sub{font-size:11px;color:var(--muted)}
+    48→.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+    49→.hdr-user{font-size:12px;font-weight:700;color:var(--neon);background:rgba(0,220,255,.1);border:1px solid rgba(0,220,255,.25);border-radius:20px;padding:5px 12px;cursor:pointer;}
+    50→.hdr-user:hover{background:rgba(0,220,255,.18);}
+    51→
+    52→/* TABS */
+    53→.tabs{position:sticky;top:57px;z-index:199;background:rgba(4,8,14,.9);backdrop-filter:blur(15px);border-bottom:1px solid var(--border);display:flex;gap:0;overflow-x:auto;}
+    54→.tabs::-webkit-scrollbar{height:0}
+    55→.tab{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:11px 15px;background:transparent;color:var(--muted);cursor:pointer;border:none;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;letter-spacing:.3px;}
+    56→.tab:hover{color:var(--text)}
+    57→.tab.on{color:var(--neon);border-bottom:2px solid var(--neon)}
+    58→.sec{display:none;padding:16px 18px;position:relative;z-index:1}
+    59→.sec.on{display:block}
+    60→
+    61→/* BUTTONS */
+    62→.btn{background:linear-gradient(135deg,var(--neon),var(--purple));border:none;border-radius:10px;color:#fff;padding:9px 16px;font-size:13px;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 4px 20px rgba(0,220,255,.25);transition:all .2s;}
+    63→.btn:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(0,220,255,.4)}
+    64→.btn-sm{border-radius:8px;font-size:11px;font-weight:700;padding:5px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;border:none;}
+    65→.btn-outline{background:rgba(0,220,255,.1);border:1px solid rgba(0,220,255,.35);color:var(--neon)}
+    66→.btn-outline:hover{background:rgba(0,220,255,.2)}
+    67→.btn-del{background:rgba(255,79,106,.1);border:1px solid rgba(255,79,106,.4);color:var(--red)}
+    68→.btn-del:hover{background:rgba(255,79,106,.2)}
+    69→.btn-gold{background:linear-gradient(135deg,#f5c842,#c9902a);border:none;border-radius:10px;color:#1a0e00;padding:9px 18px;font-size:13px;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 4px 20px rgba(245,200,66,.3);transition:all .2s;}
+    70→.btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(245,200,66,.5)}
+    71→.btn-danger{background:rgba(255,79,106,.12);border:1px solid rgba(255,79,106,.4);border-radius:9px;color:var(--red);padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+    72→.btn-danger:hover{background:rgba(255,79,106,.22)}
+    73→
+    74→/* ADMIN BADGE */
+    75→.admin-badge{font-size:10px;font-weight:700;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.35);color:var(--gold);border-radius:20px;padding:3px 10px;letter-spacing:.5px;}
+    76→
+    77→/* CARDS */
+    78→.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;}
+    79→.sec-title{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:1.5px;color:var(--gold);margin-bottom:14px;}
+    80→
+    81→/* POZO */
+    82→.pozo-hero{background:linear-gradient(135deg,rgba(245,200,66,.12),rgba(124,92,255,.10));border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden;}
+    83→.pozo-hero::before{content:'🏆';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:72px;opacity:.07;}
+    84→.pozo-title{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;color:var(--muted);margin-bottom:4px;}
+    85→.pozo-amount{font-family:'Bebas Neue',cursive;font-size:52px;letter-spacing:1px;background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+    86→.prize-splits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    87→.prize-split{background:rgba(0,0,0,.25);border-radius:12px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,.06);}
+    88→.prize-split.p1{border-color:rgba(245,200,66,.3)}.prize-split.p2{border-color:rgba(154,176,200,.2)}.prize-split.p3{border-color:rgba(196,122,58,.2)}
+    89→.split-medal{font-size:22px;margin-bottom:4px}.split-pct{font-family:'Bebas Neue',cursive;font-size:26px;color:var(--text)}
+    90→.split-amt{font-size:13px;font-weight:700;color:var(--gold);margin:2px 0}.split-lbl{font-size:10px;color:var(--muted)}
+    91→.pozo-config{display:flex;gap:8px;align-items:center;margin-top:12px}
+    92→.pozo-config input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 14px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:700;}
+    93→.pozo-config input::placeholder{color:var(--muted)}
+    94→.aporte-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+    95→.aporte-chip{font-size:11px;font-weight:700;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:5px 13px;color:var(--gold);cursor:pointer;transition:all .15s;}
+    96→.aporte-chip:hover{background:rgba(245,200,66,.22)}
+    97→
+    98→/* KPI */
+    99→.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px;}
+   100→.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 12px;position:relative;overflow:hidden;transition:transform .2s;}
+   101→.kpi:hover{transform:translateY(-2px)}
+   102→.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+   103→.kpi-neon::after{background:linear-gradient(90deg,var(--neon),var(--purple))}
+   104→.kpi-gold::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+   105→.kpi-green::after{background:linear-gradient(90deg,var(--green),#00b86c)}
+   106→.kpi-red::after{background:linear-gradient(90deg,var(--red),#ff8fa0)}
+   107→.kpi-purple::after{background:linear-gradient(90deg,var(--purple),#a080ff)}
+   108→.kpi-num{font-family:'Bebas Neue',cursive;font-size:34px;letter-spacing:.5px;line-height:1;margin-bottom:2px;}
+   109→.kpi-lbl{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+   110→.kpi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+   111→
+   112→/* PODIUM */
+   113→.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+   114→.pod-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px 10px;text-align:center;position:relative;overflow:hidden;transition:transform .2s;}
+   115→.pod-card:hover{transform:translateY(-3px)}
+   116→.pod-card.p1{border-color:rgba(245,200,66,.4);background:rgba(20,15,0,.8)}
+   117→.pod-card.p2{border-color:rgba(154,176,200,.3)}
+   118→.pod-card.p3{border-color:rgba(196,122,58,.25);background:rgba(15,10,5,.8)}
+   119→.pod-card::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;}
+   120→.p1::before{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+   121→.p2::before{background:linear-gradient(90deg,#7a9bc0,#b0c8e0,#7a9bc0)}
+   122→.p3::before{background:linear-gradient(90deg,#8a5c3a,#c47a3a,#8a5c3a)}
+   123→.pod-medal{font-size:26px;margin-bottom:6px}.pod-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+   124→.pod-pts{font-family:'Bebas Neue',cursive;font-size:44px;letter-spacing:1px;color:var(--gold2);line-height:1;}
+   125→.pod-lbl{font-size:10px;color:var(--muted);margin-bottom:8px}
+   126→.pod-prize{font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold);background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.2);border-radius:8px;padding:4px 10px;margin-bottom:8px;display:inline-block;}
+   127→.pod-stats{display:flex;justify-content:center;gap:10px;padding-top:8px;border-top:1px solid var(--border)}
+   128→.pod-stat{font-size:10px;color:var(--muted);text-align:center}
+   129→.pod-stat span{display:block;font-size:13px;font-weight:700;color:var(--text)}
+   130→
+   131→/* TABLA */
+   132→.rank-tbl{width:100%;border-collapse:collapse;margin-top:4px}
+   133→.rank-tbl th{font-size:10px;color:var(--muted);font-weight:700;text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);letter-spacing:.5px;text-transform:uppercase;}
+   134→.rank-tbl td{font-size:13px;padding:9px 10px;border-bottom:1px solid rgba(30,58,95,.3);color:var(--text)}
+   135→.rank-tbl tr:hover td{background:rgba(255,255,255,.02)}
+   136→.pos-b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:700;background:rgba(30,58,95,.6);color:var(--muted);}
+   137→.pos-1{background:var(--gold);color:#1a0800}.pos-2{background:var(--silver);color:#0a1628}.pos-3{background:var(--bronze);color:#0a0800}
+   138→.bar-w{height:5px;background:rgba(30,58,95,.8);border-radius:3px;margin-top:3px;min-width:60px}
+   139→.bar-f{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--neon),var(--purple));transition:width .5s}
+   140→.bar-gold{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+   141→
+   142→/* HONORES */
+   143→.honores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px;}
+   144→.honor-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;transition:transform .2s;position:relative;overflow:hidden;}
+   145→.honor-card:hover{transform:translateY(-2px)}
+   146→.honor-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+   147→.honor-sniper::after{background:linear-gradient(90deg,var(--green),#00d46a)}
+   148→.honor-racha::after{background:linear-gradient(90deg,var(--red),#ff9f58)}
+   149→.honor-goleador::after{background:linear-gradient(90deg,var(--neon),var(--purple))}
+   150→.honor-consistente::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+   151→.honor-predictor::after{background:linear-gradient(90deg,var(--purple),#b080ff)}
+   152→.honor-ironico::after{background:linear-gradient(90deg,#ff6b9d,var(--red))}
+   153→.honor-emoji{font-size:32px;margin-bottom:8px}.honor-title{font-family:'Bebas Neue',cursive;font-size:14px;letter-spacing:1px;color:var(--text);margin-bottom:4px;}
+   154→.honor-winner{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px}.honor-desc{font-size:10px;color:var(--muted);line-height:1.4}.honor-empty{font-size:10px;color:rgba(106,138,173,.4);font-style:italic}
+   155→
+   156→/* CERT MODAL */
+   157→.cert-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;}
+   158→.cert-modal.open{display:flex}
+   159→.cert-box{background:#050d1a;border:2px solid var(--gold);border-radius:24px;padding:32px 24px;max-width:440px;width:100%;text-align:center;position:relative;box-shadow:0 0 60px rgba(245,200,66,.2);animation:certIn .4s ease;}
+   160→@keyframes certIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+   161→.cert-corner{position:absolute;width:40px;height:40px;border-color:var(--gold);border-style:solid;}
+   162→.cert-corner.tl{top:10px;left:10px;border-width:2px 0 0 2px;border-radius:6px 0 0 0}
+   163→.cert-corner.tr{top:10px;right:10px;border-width:2px 2px 0 0;border-radius:0 6px 0 0}
+   164→.cert-corner.bl{bottom:10px;left:10px;border-width:0 0 2px 2px;border-radius:0 0 0 6px}
+   165→.cert-corner.br{bottom:10px;right:10px;border-width:0 2px 2px 0;border-radius:0 0 6px 0}
+   166→.cert-logo{font-family:'Bebas Neue',cursive;font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:4px;}
+   167→.cert-title{font-family:'Bebas Neue',cursive;font-size:15px;letter-spacing:2px;color:var(--neon);margin-bottom:12px;}
+   168→.cert-emoji{font-size:56px;margin-bottom:10px}.cert-award{font-family:'Bebas Neue',cursive;font-size:32px;letter-spacing:1px;background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+   169→.cert-name{font-family:'Bebas Neue',cursive;font-size:42px;letter-spacing:2px;color:var(--text);margin-bottom:8px;}
+   170→.cert-desc{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+   171→.cert-pts{background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);border-radius:10px;padding:8px 16px;display:inline-block;font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold);margin-bottom:16px;}
+   172→.cert-date{font-size:10px;color:var(--muted);margin-bottom:16px}.cert-close{position:absolute;top:12px;right:16px;font-size:20px;cursor:pointer;color:var(--muted);background:none;border:none}
+   173→.cert-close:hover{color:var(--text)}
+   174→
+   175→/* PLAYERS */
+   176→.add-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+   177→.add-row input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 14px;font-size:13px;font-family:'DM Sans',sans-serif;}
+   178→.add-row input::placeholder{color:var(--muted)}
+   179→.add-row input:focus{outline:none;border-color:rgba(0,220,255,.4)}
+   180→.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+   181→.p-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;transition:transform .2s;}
+   182→.p-card:hover{transform:translateY(-2px)}.p-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}.p-stat{font-size:11px;color:var(--muted);margin-bottom:8px}
+   183→.p-card.me{border-color:rgba(0,220,255,.4);background:rgba(0,220,255,.05);}
+   184→
+   185→/* GRUPOS */
+   186→.g-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+   187→.g-tab{font-size:11px;font-weight:700;padding:5px 11px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;}
+   188→.g-tab.on{background:rgba(0,220,255,.15);color:var(--neon);border-color:rgba(0,220,255,.35)}
+   189→.grp-teams{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+   190→.team-pill{font-size:11px;font-weight:600;background:rgba(0,220,255,.06);border:1px solid rgba(0,220,255,.15);border-radius:20px;padding:4px 12px;color:var(--muted);}
+   191→
+   192→/* MATCH CARDS */
+   193→.m-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:8px;}
+   194→.m-card.done{border-left:3px solid var(--green)}
+   195→.m-card.locked{border-left:3px solid #ffa500}
+   196→.b-locked{background:rgba(255,165,0,.15);color:#ffa500;border:1px solid rgba(255,165,0,.3)}
+   197→.m-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+   198→.m-date{font-size:10px;color:var(--muted);min-width:44px}.m-teams{flex:1;font-size:14px;font-weight:600;color:var(--text)}
+   199→.m-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px}
+   200→.b-pend{background:rgba(30,58,95,.8);color:var(--muted)}.b-done{background:rgba(0,255,157,.12);color:var(--green);border:1px solid rgba(0,255,157,.25)}
+   201→.res-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+   202→.s-in{width:48px;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:8px;color:var(--text);text-align:center;padding:5px;font-size:14px;font-family:'JetBrains Mono',monospace;}
+   203→.s-in:focus{outline:none;border-color:rgba(0,220,255,.4)}
+   204→.s-sep{color:var(--muted);font-size:16px;font-weight:700}
+   205→.pred-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:4px;margin-top:8px}
+   206→.pred-cell{background:rgba(10,20,40,.7);border:1px solid var(--border);border-radius:8px;padding:6px 8px;}
+   207→.pred-cell.mine{border-color:rgba(0,220,255,.35);background:rgba(0,220,255,.05);}
+   208→.pred-name{font-size:10px;color:var(--muted);margin-bottom:2px;font-weight:600}.pred-val{font-size:12px;font-weight:700;color:var(--text);font-family:'JetBrains Mono',monospace}
+   209→.pred-in{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:11px;padding:2px 0;margin-top:2px;outline:none;font-family:'JetBrains Mono',monospace;}
+   210→.pred-in:focus{border-color:var(--neon)}.pred-in::placeholder{color:rgba(106,138,173,.4)}
+   211→
+   212→/* ELIM */
+   213→.phase-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
+   214→.phase-name{font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:1px;color:var(--gold)}
+   215→.phase-info{font-size:10px;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:3px 10px;}
+   216→.elim-note{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+   217→
+   218→/* RULES */
+   219→.rules-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+   220→.rule-row{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid rgba(30,58,95,.4)}
+   221→.rule-row:last-child{border-bottom:none}.rule-pts{min-width:48px;text-align:center}
+   222→.rule-num{font-family:'Bebas Neue',cursive;font-size:28px;color:var(--gold2)}.rule-lbl{font-size:10px;color:var(--muted)}
+   223→.rule-txt{font-size:12px;color:var(--text);padding-top:3px}.rule-txt em{display:block;color:var(--muted);font-style:normal;font-size:11px;margin-top:2px}
+   224→.how-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;font-size:12px;color:var(--text);line-height:2}
+   225→.wsp-area{background:#030810;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12px;color:var(--text);white-space:pre-wrap;font-family:'JetBrains Mono',monospace;line-height:1.6;max-height:200px;overflow-y:auto;margin-top:10px;display:none;}
+   226→.copy-btn{background:rgba(0,255,157,.12);border:1px solid rgba(0,255,157,.3);border-radius:8px;color:var(--green);padding:7px 16px;font-size:12px;cursor:pointer;margin-top:8px;display:none;font-family:'DM Sans',sans-serif;font-weight:700;}
+   227→.copy-btn:hover{background:rgba(0,255,157,.22)}
+   228→select{background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 10px;font-size:13px;font-family:'DM Sans',sans-serif;}
+   229→
+   230→/* ADMIN PANEL */
+   231→.admin-only{display:none}.is-admin .admin-only{display:block}
+   232→.admin-panel{background:rgba(245,200,66,.05);border:1px solid rgba(245,200,66,.2);border-radius:12px;padding:12px;margin-bottom:10px;}
+   233→.admin-hint{font-size:11px;color:rgba(245,200,66,.6);margin-bottom:8px;font-weight:600;}
+   234→
+   235→/* GOAL POP */
+   236→.goal-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:5rem;z-index:99999;pointer-events:none;animation:goalAnim 1.8s ease forwards;}
+   237→@keyframes goalAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-10deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(5deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2) rotate(10deg)}}
+   238→
+   239→.tag{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:20px}
+   240→.tag-gold{background:rgba(245,200,66,.12);color:var(--gold);border:1px solid rgba(245,200,66,.25)}
+   241→
+   242→@media(max-width:480px){
+   243→  .podium{grid-template-columns:1fr 1fr;gap:8px}.podium .pod-card:first-child{grid-column:1/-1}
+   244→  .prize-splits{grid-template-columns:1fr 1fr 1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.honores-grid{grid-template-columns:1fr 1fr}
+   245→}
+   246→</style>
+   247→</head>
+   248→<body>
+   249→
+   250→<!-- LOGIN MODAL -->
+   251→<div class="name-modal" id="nameModal">
+   252→  <div class="name-box">
+   253→    <h2>⚽ Super Mundial 2026 - El Emperador</h2>
+   254→
+   255→    <!-- Selector de modo -->
+   256→    <div style="display:flex;gap:6px;margin-bottom:18px;background:rgba(0,0,0,.3);border-radius:12px;padding:4px;">
+   257→      <button id="tab-player" onclick="switchLoginTab('player')"
+   258→        style="flex:1;padding:8px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;cursor:pointer;background:rgba(0,220,255,.2);color:var(--neon);">
+   259→        👤 Soy jugador
+   260→      </button>
+   261→      <button id="tab-admin" onclick="switchLoginTab('admin')"
+   262→        style="flex:1;padding:8px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;cursor:pointer;background:transparent;color:var(--muted);">
+   263→        👑 Soy admin
+   264→      </button>
+   265→    </div>
+   266→
+   267→    <!-- Formulario jugador -->
+   268→    <div id="login-player">
+   269→      <p>Ingresá tu nombre para guardar tus predicciones sincronizadas con todos.</p>
+   270→      <input type="text" id="nameInput" placeholder="Tu nombre..." maxlength="20" autocomplete="off"/>
+   271→      <button class="btn" style="width:100%;margin-top:4px" onclick="setMyName()">Entrar al JUEGO →</button>
+   272→      <div style="margin-top:10px;font-size:10px;color:var(--muted)">Si ya participaste, ingresá el mismo nombre.</div>
+   273→    </div>
+   274→
+   275→    <!-- Formulario admin -->
+   276→    <div id="login-admin" style="display:none">
+   277→      <p>Acceso exclusivo para el organizador del Juego</p>
+   278→      <input type="text" id="adminUser" placeholder="Usuario admin..." maxlength="30" autocomplete="off" style="margin-bottom:8px"/>
+   279→      <input type="password" id="adminPass" placeholder="Contraseña..." maxlength="50" autocomplete="off"/>
+   280→      <div id="adminErr" style="font-size:11px;color:var(--red);margin-top:6px;display:none">❌ Usuario o contraseña incorrectos</div>
+   281→      <button class="btn-gold" style="width:100%;margin-top:10px" onclick="loginAdmin()">Entrar como Admin 👑</button>
+   282→    </div>
+   283→  </div>
+   284→</div>
+   285→
+   286→<!-- CERT MODAL -->
+   287→<div class="cert-modal" id="certModal">
+   288→  <div class="cert-box" id="certBox">
+   289→    <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+   290→    <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+   291→    <button class="cert-close" onclick="closeCert()">✕</button>
+   292→    <div class="cert-logo">Super MUNDIAL 2026 - El Emperador</div>
+   293→    <div class="cert-title">✦ CERTIFICADO DE HONOR ✦</div>
+   294→    <div class="cert-emoji" id="certEmoji">🏆</div>
+   295→    <div class="cert-award" id="certAward">PREMIO</div>
+   296→    <div class="cert-name" id="certName">JUGADOR</div>
+   297→    <div class="cert-desc" id="certDesc">Descripción</div>
+   298→    <div class="cert-pts" id="certPts">0 PTS</div>
+   299→    <div class="cert-date" id="certDate"></div>
+   300→    <button class="btn-gold" onclick="closeCert()">🏆 Cerrar certificado</button>
+   301→  </div>
+   302→</div>
+   303→
+   304→<!-- SYNC BAR -->
+   305→<div class="sync-bar loading" id="syncBar">
+   306→  <div class="sync-dot"></div>
+   307→  <span id="syncMsg">Conectando con Firebase...</span>
+   308→</div>
+   309→
+   310→<!-- HEADER (con botón Reiniciar oculto para no-admin) -->
+   311→<div class="hdr">
+   312→  <div>
+   313→    <div class="hdr-logo">⚽ Super Mundial 2026 - El Emperador</div>
+   314→    <div class="hdr-sub" id="hdr-sub">11 Jun – 19 Jul · 104 partidos · 12 grupos</div>
+   315→  </div>
+   316→  <div class="hdr-right">
+   317→    <span class="hdr-user" id="hdrUser" onclick="changeUser()">👤 ...</span>
+   318→    <button class="btn-danger admin-only" onclick="resetResultados()">🔄 Reiniciar</button>
+   319→  </div>
+   320→</div>
+   321→
+   322→<!-- TABS -->
+   323→<div class="tabs">
+   324→  <button class="tab on"  onclick="goTab('ranking')">📊 Tabla</button>
+   325→  <button class="tab"     onclick="goTab('dashboard')">🏦 Pozo</button>
+   326→  <button class="tab"     onclick="goTab('honores')">🏅 Honores</button>
+   327→  <button class="tab"     onclick="goTab('players')">👥 Jugadores</button>
+   328→  <button class="tab"     onclick="goTab('grupos')">🌍 Grupos</button>
+   329→  <button class="tab"     onclick="goTab('elim')">🔥 Eliminatorias</button>
+   330→  <button class="tab"     onclick="goTab('rules')">📋 Reglas</button>
+   331→  <button class="tab"     onclick="goTab('equipos')">📈 Equipos</button>
+   332→  <button class="tab"     onclick="goTab('auditoria')">🔍 Auditoría</button>
+   333→</div>
+   334→
+   335→<div id="sec-ranking"   class="sec on"></div>
+   336→<div id="sec-dashboard" class="sec"></div>
+   337→<div id="sec-honores"   class="sec"></div>
+   338→<div id="sec-players"   class="sec"></div>
+   339→<div id="sec-grupos"    class="sec"></div>
+   340→<div id="sec-elim"      class="sec"></div>
+   341→<div id="sec-rules"     class="sec"></div>
+   342→<div id="sec-equipos"   class="sec"></div>
+   343→<div id="sec-auditoria" class="sec"></div>
+   344→
+   345→<!-- FIREBASE SDK -->
+   346→<script type="module">
+   347→import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+   348→import { getFirestore, doc, getDoc, setDoc, onSnapshot, updateDoc, collection, getDocs, addDoc, query, orderBy, limit }
+   349→  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+   350→
+   351→// ⚠️  INSTRUCCIONES DE SEGURIDAD:
+   352→// 1. Restringí esta key en: console.cloud.google.com/apis/credentials
+   353→//    → Editar key → Referentes HTTP → agregar tu dominio github.io
+   354→// 2. La API key de Firebase es pública por diseño, pero la restricción
+   355→//    de dominio evita que alguien la use desde otro sitio.
+   356→const firebaseConfig = {
+   357→  apiKey: "AIzaSyDIh-TVKSA6rDH5xCrpZJWIBfWQvj3UMn8",
+   358→  authDomain: "juego-mundial.firebaseapp.com",
+   359→  projectId: "juego-mundial",
+   360→  storageBucket: "juego-mundial.firebasestorage.app",
+   361→  messagingSenderId: "1003743618755",
+   362→  appId: "1:1003743618755:web:949e16c6e4bc940e9ca476"
+   363→};
+   364→
+   365→// ══════════════════════════════════════════════════
+   366→//  🔐 CREDENCIALES DEL ADMINISTRADOR
+   367→//  
+   368→// ══════════════════════════════════════════════════
+   369→const ADMIN_USER = "admin";          // ← tu usuario admin
+   370→const ADMIN_PASS = "Mundial2026!";   // ← tu contraseña admin
+   371→
+   372→const app  = initializeApp(firebaseConfig);
+   373→const db   = getFirestore(app);
+   374→
+   375→// ─── COLECCIONES ───────────────────────────────────────────
+   376→// doc: "estado/main"  → { players, pozo, gM, eM }
+   377→//   gM / eM: { [matchId]: { t1,t2,date,g1,g2 } }        (solo admin escribe)
+   378→// doc: "predicciones/{player}/{matchId}" → { g1, g2 }    (cada uno escribe las suyas)
+   379→
+   380→const MAIN_REF = doc(db, "estado", "main");
+   381→
+   382→// ─── ESTADO LOCAL ─────────────────────────────────────────
+   383→window.S = { players:[], gM:{}, eM:{}, pozo:{monto:0,aporte:0} };
+   384→window.PREDS = {};
+   385→window.myName = null;
+   386→window.isAdmin = false;
+   387→
+   388→// ─── DATOS ESTÁTICOS ──────────────────────────────────────
+   389→const GROUPS={A:['🇲🇽 México','🇿🇦 Sudáfrica','🇰🇷 Corea del Sur','🇨🇿 Chequia'],B:['🇨🇦 Canadá','🇨🇭 Suiza','🇶🇦 Qatar','🇧🇦 Bosnia'],C:['🇧🇷 Brasil','🇲🇦 Marruecos','🇭🇹 Haití','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia'],D:['🇺🇸 Estados Unidos','🇵🇾 Paraguay','🇦🇺 Australia','🇹🇷 Turquía'],E:['🇩🇪 Alemania','🇨🇼 Curazao','🇨🇮 Costa de Marfil','🇪🇨 Ecuador'],F:['🇳🇱 Países Bajos','🇯🇵 Japón','🇹🇳 Túnez','🇸🇪 Suecia'],G:['🇧🇪 Bélgica','🇪🇬 Egipto','🇮🇷 Irán','🇳🇿 Nueva Zelanda'],H:['🇪🇸 España','🇨🇻 Cabo Verde','🇸🇦 Arabia Saudita','🇺🇾 Uruguay'],I:['🇫🇷 Francia','🇸🇳 Senegal','🇳🇴 Noruega','🇮🇶 Iraq'],J:['🇦🇷 Argentina','🇩🇿 Argelia','🇦🇹 Austria','🇯🇴 Jordania'],K:['🇵🇹 Portugal','🇨🇴 Colombia','🇺🇿 Uzbekistán','🇨🇩 DR Congo'],L:['🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra','🇭🇷 Croacia','🇬🇭 Ghana','🇵🇦 Panamá']};
+   390→const GM={A:[['11 Jun','🇲🇽 México','🇿🇦 Sudáfrica'],['11 Jun','🇰🇷 Corea del Sur','🇨🇿 Chequia'],['18 Jun','🇨🇿 Chequia','🇿🇦 Sudáfrica'],['18 Jun','🇲🇽 México','🇰🇷 Corea del Sur'],['24 Jun','🇨🇿 Chequia','🇲🇽 México'],['24 Jun','🇿🇦 Sudáfrica','🇰🇷 Corea del Sur']],B:[['12 Jun','🇨🇦 Canadá','🇧🇦 Bosnia'],['13 Jun','🇶🇦 Qatar','🇨🇭 Suiza'],['18 Jun','🇨🇭 Suiza','🇧🇦 Bosnia'],['18 Jun','🇨🇦 Canadá','🇶🇦 Qatar'],['24 Jun','🇨🇭 Suiza','🇨🇦 Canadá'],['24 Jun','🇧🇦 Bosnia','🇶🇦 Qatar']],C:[['13 Jun','🇭🇹 Haití','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia'],['13 Jun','🇧🇷 Brasil','🇲🇦 Marruecos'],['19 Jun','🇧🇷 Brasil','🇭🇹 Haití'],['19 Jun','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia','🇲🇦 Marruecos'],['24 Jun','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia','🇧🇷 Brasil'],['24 Jun','🇲🇦 Marruecos','🇭🇹 Haití']],D:[['12 Jun','🇺🇸 Estados Unidos','🇵🇾 Paraguay'],['14 Jun','🇦🇺 Australia','🇹🇷 Turquía'],['19 Jun','🇹🇷 Turquía','🇵🇾 Paraguay'],['19 Jun','🇺🇸 Estados Unidos','🇦🇺 Australia'],['25 Jun','🇹🇷 Turquía','🇺🇸 Estados Unidos'],['25 Jun','🇵🇾 Paraguay','🇦🇺 Australia']],E:[['14 Jun','🇨🇮 Costa de Marfil','🇪🇨 Ecuador'],['14 Jun','🇩🇪 Alemania','🇨🇼 Curazao'],['20 Jun','🇩🇪 Alemania','🇨🇮 Costa de Marfil'],['20 Jun','🇪🇨 Ecuador','🇨🇼 Curazao'],['25 Jun','🇨🇼 Curazao','🇨🇮 Costa de Marfil'],['25 Jun','🇪🇨 Ecuador','🇩🇪 Alemania']],F:[['14 Jun','🇳🇱 Países Bajos','🇯🇵 Japón'],['14 Jun','🇸🇪 Suecia','🇹🇳 Túnez'],['20 Jun','🇳🇱 Países Bajos','🇸🇪 Suecia'],['21 Jun','🇹🇳 Túnez','🇯🇵 Japón'],['25 Jun','🇯🇵 Japón','🇸🇪 Suecia'],['25 Jun','🇹🇳 Túnez','🇳🇱 Países Bajos']],G:[['15 Jun','🇮🇷 Irán','🇳🇿 Nueva Zelanda'],['15 Jun','🇧🇪 Bélgica','🇪🇬 Egipto'],['21 Jun','🇧🇪 Bélgica','🇮🇷 Irán'],['21 Jun','🇳🇿 Nueva Zelanda','🇪🇬 Egipto'],['26 Jun','🇪🇬 Egipto','🇮🇷 Irán'],['26 Jun','🇳🇿 Nueva Zelanda','🇧🇪 Bélgica']],H:[['15 Jun','🇸🇦 Arabia Saudita','🇺🇾 Uruguay'],['15 Jun','🇪🇸 España','🇨🇻 Cabo Verde'],['21 Jun','🇺🇾 Uruguay','🇨🇻 Cabo Verde'],['21 Jun','🇪🇸 España','🇸🇦 Arabia Saudita'],['26 Jun','🇨🇻 Cabo Verde','🇸🇦 Arabia Saudita'],['26 Jun','🇺🇾 Uruguay','🇪🇸 España']],I:[['16 Jun','🇫🇷 Francia','🇸🇳 Senegal'],['16 Jun','🇮🇶 Iraq','🇳🇴 Noruega'],['22 Jun','🇳🇴 Noruega','🇸🇳 Senegal'],['22 Jun','🇫🇷 Francia','🇮🇶 Iraq'],['26 Jun','🇳🇴 Noruega','🇫🇷 Francia'],['26 Jun','🇸🇳 Senegal','🇮🇶 Iraq']],J:[['16 Jun','🇦🇷 Argentina','🇩🇿 Argelia'],['17 Jun','🇦🇹 Austria','🇯🇴 Jordania'],['22 Jun','🇦🇷 Argentina','🇦🇹 Austria'],['22 Jun','🇯🇴 Jordania','🇩🇿 Argelia'],['27 Jun','🇩🇿 Argelia','🇦🇹 Austria'],['27 Jun','🇯🇴 Jordania','🇦🇷 Argentina']],K:[['17 Jun','🇵🇹 Portugal','🇨🇩 DR Congo'],['17 Jun','🇺🇿 Uzbekistán','🇨🇴 Colombia'],['23 Jun','🇵🇹 Portugal','🇺🇿 Uzbekistán'],['23 Jun','🇨🇴 Colombia','🇨🇩 DR Congo'],['27 Jun','🇨🇴 Colombia','🇵🇹 Portugal'],['27 Jun','🇨🇩 DR Congo','🇺🇿 Uzbekistán']],L:[['17 Jun','🇬🇭 Ghana','🇵🇦 Panamá'],['17 Jun','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra','🇭🇷 Croacia'],['23 Jun','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra','🇬🇭 Ghana'],['23 Jun','🇵🇦 Panamá','🇭🇷 Croacia'],['27 Jun','🇵🇦 Panamá','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra'],['27 Jun','🇭🇷 Croacia','🇬🇭 Ghana']]};
+   391→const EROUNDS=[{id:'r32',name:'32avos de final',dates:'28 Jun – 3 Jul',count:16},{id:'r16',name:'Octavos de final',dates:'6 – 9 Jul',count:8},{id:'qf',name:'Cuartos de final',dates:'11 – 12 Jul',count:4},{id:'sf',name:'Semifinales',dates:'14 – 15 Jul',count:2},{id:'tp',name:'3er puesto',dates:'18 Jul',count:1},{id:'fin',name:'Gran Final 🏆',dates:'19 Jul · MetLife NJ',count:1}];
+   392→window.GROUPS=GROUPS; window.GM=GM; window.EROUNDS=EROUNDS;
+   393→
+   394→// ─── HELPERS ──────────────────────────────────────────────
+   395→function setSyncBar(state, msg){
+   396→  const bar=document.getElementById('syncBar');
+   397→  bar.className='sync-bar '+state;
+   398→  document.getElementById('syncMsg').textContent=msg;
+   399→}
+   400→
+   401→function buildInitialMatches(){
+   402→  const gM={}, eM={};
+   403→  Object.keys(GM).forEach(g=>GM[g].forEach((m,i)=>{
+   404→    gM['g_'+g+'_'+i]={t1:m[1],t2:m[2],date:m[0],g1:'',g2:''};
+   405→  }));
+   406→  EROUNDS.forEach(r=>{for(let i=0;i<r.count;i++) eM['e_'+r.id+'_'+i]={t1:'Por definir',t2:'Por definir',date:r.dates,g1:'',g2:'',round:r.id};});
+   407→  return {gM,eM};
+   408→}
+   409→
+   410→// ─── INIT FIREBASE ────────────────────────────────────────
+   411→async function initFirebase(){
+   412→  try{
+   413→    const snap = await getDoc(MAIN_REF);
+   414→    if(!snap.exists()){
+   415→      const {gM,eM} = buildInitialMatches();
+   416→      await setDoc(MAIN_REF,{players:[],pozo:{monto:0,aporte:0},gM,eM});
+   417→    }
+   418→    // listener en tiempo real
+   419→    onSnapshot(MAIN_REF, async (snap)=>{
+   420→      if(!snap.exists()) return;
+   421→      const data = snap.data();
+   422→      window.S.players = data.players||[];
+   423→      window.S.pozo    = data.pozo||{monto:0,aporte:0};
+   424→      window.S.gM      = data.gM||{};
+   425→      window.S.eM      = data.eM||{};
+   426→      // cargar predicciones de todos los jugadores
+   427→      await loadAllPreds();
+   428→      setSyncBar('ok','Sincronizado en tiempo real ✓');
+   429→      reRenderAll();
+   430→      subscribeAudit();
+   431→    });
+   432→  } catch(e){
+   433→    setSyncBar('err','Error de conexión — revisá tu internet');
+   434→    console.error(e);
+   435→  }
+   436→}
+   437→
+   438→// ─── PREDICCIONES ─────────────────────────────────────────
+   439→// Cada jugador tiene su propio doc: predicciones/{player}
+   440→// con campos: { matchId: {g1,g2} }
+   441→async function loadAllPreds(){
+   442→  const players = window.S.players;
+   443→  const newPreds = {};
+   444→  await Promise.all(players.map(async p=>{
+   445→    try{
+   446→      const ref = doc(db,'predicciones',p);
+   447→      const snap = await getDoc(ref);
+   448→      newPreds[p] = snap.exists() ? snap.data() : {};
+   449→    }catch(e){ newPreds[p]={}; }
+   450→  }));
+   451→  window.PREDS = newPreds;
+   452→}
+   453→
+   454→// ─── AUDITORÍA ────────────────────────────────────────────
+   455→const AUDIT_COL = collection(db, 'auditoria');
+   456→
+   457→async function logAudit(tipo, datos){
+   458→  try{
+   459→    await addDoc(AUDIT_COL, {
+   460→      ts: Date.now(),
+   461→      tipo,          // 'pred_nueva' | 'pred_cambio' | 'pred_borrada' | 'resultado' | 'lock'
+   462→      user: window.myName||'?',
+   463→      ...datos
+   464→    });
+   465→  }catch(e){ console.warn('Audit log failed:', e); }
+   466→}
+   467→
+   468→window._auditLogs = [];
+   469→window._auditUnsub = null;
+   470→
+   471→function subscribeAudit(){
+   472→  if(window._auditUnsub) return;  // ya suscrito
+   473→  const q = query(AUDIT_COL, orderBy('ts','desc'), limit(300));
+   474→  window._auditUnsub = onSnapshot(q, snap=>{
+   475→    window._auditLogs = snap.docs.map(d=>({id:d.id,...d.data()}));
+   476→    // si la tab de auditoría está activa, re-render
+   477→    if(document.getElementById('sec-auditoria')?.classList.contains('on')){
+   478→      renderAuditoria();
+   479→    }
+   480→  });
+   481→}
+   482→window.subscribeAudit = subscribeAudit;
+   483→
+   484→async function savePred(mid, player, val){
+   485→  // Verificar que el partido no esté bloqueado ni tenga resultado
+   486→  const matchData = (window.S.gM||{})[mid] || (window.S.eM||{})[mid];
+   487→  if(matchData && (matchData.locked || matchData.g1 !== '')){
+   488→    alert('⏱ Las apuestas para este partido están cerradas.');
+   489→    return;
+   490→  }
+   491→  val=(val||'').trim();
+   492→  const parts = val.split(/[-:]/).map(x=>parseInt(x.trim()));
+   493→  const ref = doc(db,'predicciones',player);
+   494→  const prevPred = (window.PREDS[player]||{})[mid];
+   495→  if(!val){
+   496→    // borrar predicción
+   497→    const cur = window.PREDS[player]||{};
+   498→    delete cur[mid];
+   499→    window.PREDS[player]=cur;
+   500→    await setDoc(ref, cur);
+   501→    await logAudit('pred_borrada',{
+   502→      mid, partido: matchData?`${matchData.t1} vs ${matchData.t2}`:'?',
+   503→      anterior: prevPred ? `${prevPred.g1}-${prevPred.g2}` : '—'
+   504→    });
+   505→    return;
+   506→  }
+   507→  if(parts.length===2 && !isNaN(parts[0]) && !isNaN(parts[1])){
+   508→    if(!window.PREDS[player]) window.PREDS[player]={};
+   509→    window.PREDS[player][mid]={g1:parts[0],g2:parts[1]};
+   510→    await setDoc(ref, window.PREDS[player]);
+   511→    const tipo = prevPred ? 'pred_cambio' : 'pred_nueva';
+   512→    await logAudit(tipo,{
+   513→      mid, partido: matchData?`${matchData.t1} vs ${matchData.t2}`:'?',
+   514→      nuevo: `${parts[0]}-${parts[1]}`,
+   515→      anterior: prevPred ? `${prevPred.g1}-${prevPred.g2}` : '—'
+   516→    });
+   517→  }
+   518→}
+   519→
+   520→async function saveResult(mid){
+   521→  if(!window.isAdmin){ alert('Solo el admin puede cargar resultados.'); return; }
+   522→  const v1=document.getElementById('r1-'+mid), v2=document.getElementById('r2-'+mid);
+   523→  if(!v1||!v2||v1.value===''||v2.value==='') return;
+   524→  const g1=parseInt(v1.value), g2=parseInt(v2.value);
+   525→  if(isNaN(g1)||isNaN(g2)) return;
+   526→  const field = window.S.gM[mid] ? `gM.${mid}` : `eM.${mid}`;
+   527→  const target = window.S.gM[mid]||window.S.eM[mid];
+   528→  if(!target) return;
+   529→  const prevRes = target.g1!=='' ? `${target.g1}-${target.g2}` : '—';
+   530→  await updateDoc(MAIN_REF, { [`${field}.g1`]: g1, [`${field}.g2`]: g2 });
+   531→  await logAudit('resultado',{
+   532→    mid, partido:`${target.t1} vs ${target.t2}`,
+   533→    resultado:`${g1}-${g2}`, anterior: prevRes
+   534→  });
+   535→  showGoal();
+   536→}
+   537→
+   538→async function lockMatch(mid, lock){
+   539→  if(!window.isAdmin) return;
+   540→  const field = window.S.gM[mid] ? `gM.${mid}.locked` : `eM.${mid}.locked`;
+   541→  await updateDoc(MAIN_REF, { [field]: lock });
+   542→  const target = (window.S.gM||{})[mid]||(window.S.eM||{})[mid];
+   543→  await logAudit('lock',{
+   544→    mid, partido: target?`${target.t1} vs ${target.t2}`:'?',
+   545→    accion: lock ? 'CERRADO ⛔' : 'ABIERTO ✅'
+   546→  });
+   547→}
+   548→async function addPlayer(){
+   549→  const inp=document.getElementById('pname');
+   550→  const n=(inp.value||'').trim();
+   551→  if(!n) return;
+   552→  if(window.S.players.includes(n)){ inp.value=''; return; }
+   553→  const newList=[...window.S.players, n];
+   554→  await updateDoc(MAIN_REF,{players: newList});
+   555→  inp.value='';
+   556→  showGoal();
+   557→}
+   558→
+   559→// ---- NUEVA VERSIÓN DE removePlayer CON CONFIRMACIÓN ESCRITA ----
+   560→async function removePlayer(n) {
+   561→  if (!window.isAdmin) return;
+   562→  const confirmacion = prompt(`Para eliminar a "${n}" escribe su nombre exacto:`);
+   563→  if (confirmacion !== n) {
+   564→    alert('Nombre incorrecto. Operación cancelada.');
+   565→    return;
+   566→  }
+   567→  if (!confirm(`¿Quitar a ${n} definitivamente?`)) return;
+   568→  const newList = window.S.players.filter(p => p !== n);
+   569→  await updateDoc(MAIN_REF, { players: newList });
+   570→}
+   571→
+   572→async function setPozoMonto(){
+   573→  const v=parseFloat(document.getElementById('inp-monto').value||0);
+   574→  await updateDoc(MAIN_REF,{'pozo.monto':v,'pozo.aporte':0});
+   575→}
+   576→async function setPozoAporte(){
+   577→  const v=parseFloat(document.getElementById('inp-aporte').value||0);
+   578→  await updateDoc(MAIN_REF,{'pozo.aporte':v,'pozo.monto':0});
+   579→}
+   580→async function setMontoRapido(v){
+   581→  await updateDoc(MAIN_REF,{'pozo.aporte':v,'pozo.monto':0});
+   582→}
+   583→
+   584→// ---- NUEVA VERSIÓN DE resetResultados (con validación y reinicio completo) ----
+   585→async function resetResultados() {
+   586→  // VALIDACIÓN CRÍTICA DE SEGURIDAD
+   587→  if (!window.isAdmin) { 
+   588→    alert('Acceso denegado: Solo el Administrador (Emperador) puede reiniciar el juego.');
+   589→    return;
+   590→  }
+   591→  
+   592→  const confirmar = confirm('¿Estás absolutamente seguro de reiniciar TODO el torneo? Esto borrará jugadores y puntuaciones.');
+   593→  if (!confirmar) return;
+   594→
+   595→  try {
+   596→    setSyncBar('loading', 'Reiniciando base de datos...');
+   597→    const { gM, eM } = buildInitialMatches();
+   598→    await setDoc(MAIN_REF, {
+   599→      players: [],
+   600→      pozo: { monto: 0, aporte: 0 },
+   601→      gM,
+   602→      eM
+   603→    });
+   604→    alert('El torneo ha sido reiniciado con éxito.');
+   605→  } catch (error) {
+   606→    console.error(error);
+   607→    setSyncBar('err', 'Error al reiniciar');
+   608→  }
+   609→}
+   610→
+   611→// exponer al scope global
+   612→window.savePred=savePred; window.saveResult=saveResult;
+   613→window.addPlayer=addPlayer; window.removePlayer=removePlayer;
+   614→window.setPozoMonto=setPozoMonto; window.setPozoAporte=setPozoAporte;
+   615→window.setMontoRapido=setMontoRapido; window.resetResultados=resetResultados;
+   616→window.lockMatch=lockMatch; window.subscribeAudit=subscribeAudit;
+   617→window.setGruposView=setGruposView; window.setGrp=setGrp;
+   618→
+   619→// ─── ARRANQUE ─────────────────────────────────────────────
+   620→window.addEventListener('load', ()=>{
+   621→  const stored  = localStorage.getItem('prode26_name');
+   622→  const isAdmSt = localStorage.getItem('prode26_admin') === '1';
+   623→  if(stored){
+   624→    // Verificar que si dice ser admin, el nombre coincida
+   625→    const validAdmin = isAdmSt && stored === ADMIN_USER;
+   626→    setNameInternal(stored, validAdmin);
+   627→  } else {
+   628→    document.getElementById('nameModal').classList.add('open');
+   629→  }
+   630→  initFirebase();
+   631→});
+   632→
+   633→function setNameInternal(name, isAdm){
+   634→  window.myName  = name;
+   635→  window.isAdmin = !!isAdm;
+   636→  document.getElementById('hdrUser').textContent = (window.isAdmin ? '👑 ' : '👤 ') + name;
+   637→  if(window.isAdmin) document.body.classList.add('is-admin');
+   638→  else               document.body.classList.remove('is-admin');
+   639→}
+   640→
+   641→// ── Jugador normal ──
+   642→window.setMyName = function(){
+   643→  const n=(document.getElementById('nameInput').value||'').trim();
+   644→  if(!n) return;
+   645→  // Evitar que alguien entre con el nombre reservado "admin"
+   646→  if(n.toLowerCase() === ADMIN_USER.toLowerCase()){
+   647→    alert('Ese nombre está reservado para el administrador.');
+   648→    return;
+   649→  }
+   650→  localStorage.setItem('prode26_name', n);
+   651→  localStorage.removeItem('prode26_admin');
+   652→  setNameInternal(n, false);
+   653→  document.getElementById('nameModal').classList.remove('open');
+   654→  if(!window.S.players.includes(n)){
+   655→    updateDoc(MAIN_REF,{players:[...window.S.players, n]}).catch(()=>{});
+   656→  }
+   657→};
+   658→
+   659→// ── Admin ──
+   660→window.loginAdmin = function(){
+   661→  const u=(document.getElementById('adminUser').value||'').trim();
+   662→  const p=(document.getElementById('adminPass').value||'').trim();
+   663→  const errEl=document.getElementById('adminErr');
+   664→  if(u === ADMIN_USER && p === ADMIN_PASS){
+   665→    errEl.style.display='none';
+   666→    localStorage.setItem('prode26_name',  ADMIN_USER);
+   667→    localStorage.setItem('prode26_admin', '1');
+   668→    setNameInternal(ADMIN_USER, true);
+   669→    document.getElementById('nameModal').classList.remove('open');
+   670→  } else {
+   671→    errEl.style.display='block';
+   672→    document.getElementById('adminPass').value='';
+   673→  }
+   674→};
+   675→
+   676→window.switchLoginTab = function(tab){
+   677→  const isAdm = tab==='admin';
+   678→  document.getElementById('login-player').style.display = isAdm?'none':'block';
+   679→  document.getElementById('login-admin').style.display  = isAdm?'block':'none';
+   680→  document.getElementById('tab-player').style.background = isAdm?'transparent':'rgba(0,220,255,.2)';
+   681→  document.getElementById('tab-player').style.color      = isAdm?'var(--muted)':'var(--neon)';
+   682→  document.getElementById('tab-admin').style.background  = isAdm?'rgba(245,200,66,.15)':'transparent';
+   683→  document.getElementById('tab-admin').style.color       = isAdm?'var(--gold)':'var(--muted)';
+   684→};
+   685→
+   686→window.changeUser = function(){
+   687→  if(!confirm('¿Cambiar de usuario?')) return;
+   688→  localStorage.removeItem('prode26_name');
+   689→  localStorage.removeItem('prode26_admin');
+   690→  location.reload();
+   691→};
+   692→
+   693→// Enter key en ambos formularios
+   694→document.getElementById('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') window.setMyName(); });
+   695→document.getElementById('adminPass').addEventListener('keydown', e=>{ if(e.key==='Enter') window.loginAdmin(); });
+   696→
+   697→</script>
+   698→
+   699→<script>
+   700→// ─── LÓGICA DE PUNTUACIÓN (scope global) ──────────────────
+   701→
+   702→// ---- NUEVA FUNCIÓN: multiplicador según fase eliminatoria ----
+   703→function getMultiplicador(mid) {
+   704→  if (!mid || !mid.startsWith('e_')) return 1;
+   705→  const round = mid.split('_')[1]; // r32, r16, qf, sf, tp, fin
+   706→  switch(round) {
+   707→    case 'r32': return 2;
+   708→    case 'r16': return 2;
+   709→    case 'qf':  return 3;
+   710→    case 'sf':  return 4;
+   711→    case 'fin': return 5;
+   712→    default:    return 1; // tp y otros
+   713→  }
+   714→}
+   715→
+   716→// ---- NUEVA FUNCIÓN pts con multiplicador ----
+   717→function pts(mid, pred, g1, g2) {
+   718→  if (!pred || pred.g1 === '' || pred.g2 === '') return null;
+   719→  const pg1 = +pred.g1, pg2 = +pred.g2;
+   720→  const rg1 = +g1, rg2 = +g2;
+   721→  if (isNaN(pg1) || isNaN(pg2) || isNaN(rg1) || isNaN(rg2)) return null;
+   722→
+   723→  let base = 0;
+   724→  if (pg1 === rg1 && pg2 === rg2) {
+   725→    base = 5;
+   726→  } else {
+   727→    const pd = pg1 - pg2;
+   728→    const rd = rg1 - rg2;
+   729→    if (Math.sign(pd) === Math.sign(rd) && pd === rd) {
+   730→      base = 3;
+   731→    } else if (Math.sign(pd) === Math.sign(rd)) {
+   732→      base = 1;
+   733→    }
+   734→  }
+   735→  const factor = getMultiplicador(mid);
+   736→  return base * factor;
+   737→}
+   738→
+   739→// ---- statsV2 actualizada (usa pts con id) ----
+   740→function statsV2(player) {
+   741→  let p = 0, ex = 0, w = 0, zeros = 0, tempConsec = 0, maxConsec = 0, played = 0;
+   742→  const preds = (window.PREDS || {})[player] || {};
+   743→  const allM = { ...(window.S.gM || {}), ...(window.S.eM || {}) };
+   744→  Object.entries(allM).forEach(([mid, m]) => {
+   745→    if (m.g1 === '') return;
+   746→    const pred = preds[mid];
+   747→    if (!pred) return;
+   748→    const v = pts(mid, pred, m.g1, m.g2);
+   749→    if (v === null) return;
+   750→    played++;
+   751→    p += v;
+   752→    // Exacto = resultado exacto (independientemente del factor)
+   753→    if (+pred.g1 === +m.g1 && +pred.g2 === +m.g2) ex++;
+   754→    if (v >= 1) {
+   755→      w++;
+   756→      tempConsec++;
+   757→      if (tempConsec > maxConsec) maxConsec = tempConsec;
+   758→    } else {
+   759→      zeros++;
+   760→      tempConsec = 0;
+   761→    }
+   762→  });
+   763→  let consec = 0;
+   764→  const doneEntries = Object.entries(allM).filter(([, m]) => m.g1 !== '');
+   765→  for (let i = doneEntries.length - 1; i >= 0; i--) {
+   766→    const [mid, m] = doneEntries[i];
+   767→    const pred = preds[mid];
+   768→    if (!pred) break;
+   769→    const v = pts(mid, pred, m.g1, m.g2);
+   770→    if (v === null || v < 1) break;
+   771→    consec++;
+   772→  }
+   773→  const pct = played > 0 ? Math.round((ex / played) * 100) : 0;
+   774→  return { p, ex, w, zeros, consec, maxConsec, played, pct };
+   775→}
+   776→
+   777→function calcPozo(){
+   778→  const n=(window.S.players||[]).length;
+   779→  const pozo=window.S.pozo||{monto:0,aporte:0};
+   780→  const total=pozo.aporte>0?n*pozo.aporte:pozo.monto;
+   781→  return {total,p1:Math.floor(total*.5),p2:Math.floor(total*.3),p3:Math.floor(total*.2)};
+   782→}
+   783→
+   784→// ─── RENDER RANKING ───────────────────────────────────────
+   785→function renderRanking(){
+   786→  const el=document.getElementById('sec-ranking');
+   787→  if(!(window.S.players||[]).length){
+   788→    el.innerHTML='<div style="text-align:center;padding:2.5rem;color:var(--muted);font-size:13px">Agrega jugadores en "Jugadores" para ver la tabla 👥</div>';
+   789→    return;
+   790→  }
+   791→  const list=(window.S.players||[]).map(p=>({name:p,...statsV2(p)})).sort((a,b)=>b.p-a.p);
+   792→  const max=list[0].p||1;
+   793→  const medals=['🥇','🥈','🥉'];
+   794→  const podStyles=['p1','p2','p3'];
+   795→  const pozo=calcPozo();
+   796→  const prizeAmts=[pozo.p1,pozo.p2,pozo.p3];
+   797→  const allM={...(window.S.gM||{}),...(window.S.eM||{})};
+   798→  const played=Object.values(allM).filter(m=>m.g1!=='').length;
+   799→  const totalExact=Object.entries(allM).reduce((acc,[mid,m])=>{
+   800→    if(m.g1==='') return acc;
+   801→    return acc+(window.S.players||[]).filter(p=>{
+   802→      const pred=((window.PREDS||{})[p]||{})[mid];
+   803→      return pred && +pred.g1===+m.g1 && +pred.g2===+m.g2;
+   804→    }).length;
+   805→  },0);
+   806→  const totalPreds=Object.entries(allM).reduce((acc,[mid,m])=>{
+   807→    if(m.g1==='') return acc;
+   808→    return acc+(window.S.players||[]).filter(p=>((window.PREDS||{})[p]||{})[mid]).length;
+   809→  },0);
+   810→
+   811→  let h=`<div style="padding-top:4px">
+   812→  <div class="kpi-grid">
+   813→    <div class="kpi kpi-gold"><div class="kpi-num" style="color:var(--gold)">${list[0]?.name?.split(' ')[0]||'—'}</div><div class="kpi-lbl">Líder actual</div><div class="kpi-sub">${list[0]?.p||0} puntos</div></div>
+   814→    <div class="kpi kpi-green"><div class="kpi-num" style="color:var(--green)">${totalExact}</div><div class="kpi-lbl">Exactos totales</div><div class="kpi-sub">entre todos</div></div>
+   815→    <div class="kpi kpi-neon"><div class="kpi-num" style="color:var(--neon)">${played}</div><div class="kpi-lbl">Partidos jugados</div><div class="kpi-sub">de 104 totales</div></div>
+   816→    <div class="kpi kpi-purple"><div class="kpi-num" style="color:var(--purple)">${(window.S.players||[]).length}</div><div class="kpi-lbl">Participantes</div><div class="kpi-sub">${totalPreds} predicciones</div></div>
+   817→    <div class="kpi kpi-gold"><div class="kpi-num" style="color:var(--gold)">${pozo.total>0?'Bs '+pozo.total.toLocaleString():'—'}</div><div class="kpi-lbl">Pozo total</div><div class="kpi-sub">${pozo.total>0?'1ro: Bs '+pozo.p1.toLocaleString():'Sin monto'}</div></div>
+   818→    <div class="kpi kpi-red"><div class="kpi-num" style="color:var(--red)">${list[list.length-1]?.name?.split(' ')[0]||'—'}</div><div class="kpi-lbl">Último lugar 😅</div><div class="kpi-sub">${list[list.length-1]?.p||0} puntos</div></div>
+   819→  </div>
+   820→  <div class="sec-title">🏆 Podio</div>
+   821→  <div class="podium">`;
+   822→  list.slice(0,3).forEach((s,i)=>{
+   823→    const pct=Math.round((s.p/max)*100);
+   824→    const prize=prizeAmts[i]>0?`<div class="pod-prize">Bs${prizeAmts[i].toLocaleString()}</div>`:'';
+   825→    h+=`<div class="pod-card ${podStyles[i]||''}">
+   826→      <div class="pod-medal">${medals[i]||'🏅'}</div>
+   827→      <div class="pod-name">${s.name}</div>
+   828→      <div class="pod-pts">${s.p}</div>
+   829→      <div class="pod-lbl">puntos</div>${prize}
+   830→      <div class="pod-stats">
+   831→        <div class="pod-stat"><span>${s.ex}</span>exactos</div>
+   832→        <div class="pod-stat"><span>${s.w}</span>ganados</div>
+   833→        <div class="pod-stat"><span>${s.consec}</span>racha</div>
+   834→      </div>
+   835→      <div class="bar-w" style="margin-top:8px"><div class="bar-f ${i===0?'bar-gold':''}" style="width:${pct}%"></div></div>
+   836→    </div>`;
+   837→  });
+   838→  h+='</div><table class="rank-tbl"><thead><tr><th>Pos</th><th>Jugador</th><th style="text-align:right">Pts</th><th style="text-align:right">Exactos</th><th style="text-align:right">Ganados</th><th style="text-align:right">Racha</th><th style="text-align:right">%Eft</th><th>Progreso</th></tr></thead><tbody>';
+   839→  list.forEach((s,i)=>{
+   840→    const pct=Math.round((s.p/max)*100);
+   841→    const posClass=i===0?'pos-1':i===1?'pos-2':i===2?'pos-3':'';
+   842→    const prize=prizeAmts[i]>0?`<span class="tag tag-gold" style="margin-left:5px">Bs${prizeAmts[i].toLocaleString()}</span>`:'';
+   843→    h+=`<tr><td><span class="pos-b ${posClass}">${i+1}</span></td><td style="font-weight:700">${s.name}${prize}</td><td style="text-align:right;font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold2)">${s.p}</td><td style="text-align:right;color:var(--green)">${s.ex} 🎯</td><td style="text-align:right;color:var(--muted)">${s.w}</td><td style="text-align:right;color:${s.consec>=3?'var(--red)':'var(--muted)'}">${s.consec>=3?'🔥':''} ${s.consec}</td><td style="text-align:right;color:var(--muted)">${s.pct}%</td><td style="min-width:70px"><div class="bar-w"><div class="bar-f ${i===0?'bar-gold':''}" style="width:${pct}%"></div></div></td></tr>`;
+   844→  });
+   845→  h+='</tbody></table></div>';
+   846→  el.innerHTML=h;
+   847→  document.getElementById('hdr-sub').textContent=`${(window.S.players||[]).length} jugadores · ${played} partidos jugados · Pozo: ${pozo.total>0?'Bs '+pozo.total.toLocaleString():'sin configurar'}`;
+   848→}
+   849→
+   850→// ─── RENDER DASHBOARD ─────────────────────────────────────
+   851→function renderDashboard(){
+   852→  const el=document.getElementById('sec-dashboard');
+   853→  const pozo=calcPozo();
+   854→  const list=(window.S.players||[]).map(p=>({name:p,...statsV2(p)})).sort((a,b)=>b.p-a.p);
+   855→  const isAdm=window.isAdmin;
+   856→  let h=`<div style="padding-top:4px"><div class="sec-title">🏦 Pozo del Torneo</div>
+   857→  <div class="pozo-hero">
+   858→    <div class="pozo-title">POZO TOTAL ACUMULADO</div>
+   859→    <div><span class="pozo-amount">${pozo.total>0?'Bs '+pozo.total.toLocaleString():'—'}</span></div>
+   860→    ${(window.S.players||[]).length>0?`<div style="font-size:11px;color:var(--muted);margin-top:6px">${(window.S.players||[]).length} participantes${(window.S.pozo||{}).aporte>0?' · Bs '+(window.S.pozo.aporte).toLocaleString()+' por persona':''}</div>`:''}
+   861→    <div class="prize-splits">
+   862→      <div class="prize-split p1"><div class="split-medal">🥇</div><div class="split-pct">50%</div><div class="split-amt">${pozo.p1>0?'Bs '+pozo.p1.toLocaleString():'—'}</div><div class="split-lbl">1er Lugar</div>${list[0]?`<div style="font-size:11px;font-weight:700;color:var(--text);margin-top:4px">${list[0].name}</div>`:''}</div>
+   863→      <div class="prize-split p2"><div class="split-medal">🥈</div><div class="split-pct">30%</div><div class="split-amt">${pozo.p2>0?'Bs '+pozo.p2.toLocaleString():'—'}</div><div class="split-lbl">2do Lugar</div>${list[1]?`<div style="font-size:11px;font-weight:700;color:var(--text);margin-top:4px">${list[1].name}</div>`:''}</div>
+   864→      <div class="prize-split p3"><div class="split-medal">🥉</div><div class="split-pct">20%</div><div class="split-amt">${pozo.p3>0?'Bs '+pozo.p3.toLocaleString():'—'}</div><div class="split-lbl">3er Lugar</div>${list[2]?`<div style="font-size:11px;font-weight:700;color:var(--text);margin-top:4px">${list[2].name}</div>`:''}</div>
+   865→    </div>
+   866→  </div>`;
+   867→  if(isAdm){
+   868→    h+=`<div class="card" style="margin-bottom:12px">
+   869→    <div class="sec-title" style="font-size:16px">⚙️ Configurar pozo <span class="admin-badge">ADMIN</span></div>
+   870→    <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Aporte × jugadores = pozo total.</div>
+   871→    <div class="aporte-row">
+   872→      <span class="aporte-chip" onclick="setMontoRapido(20)">Bs 20</span>
+   873→      <span class="aporte-chip" onclick="setMontoRapido(50)">Bs 50</span>
+   874→      <span class="aporte-chip" onclick="setMontoRapido(100)">Bs 100</span>
+   875→      <span class="aporte-chip" onclick="setMontoRapido(500)">Bs 500</span>
+   876→      <span class="aporte-chip" onclick="setMontoRapido(1000)">Bs 1.000</span>
+   877→    </div>
+   878→    <div class="pozo-config"><input type="number" id="inp-aporte" placeholder="Aporte por persona..." min="0" value="${(window.S.pozo||{}).aporte||''}"><button class="btn-gold" onclick="setPozoAporte()">Aplicar</button></div>
+   879→    <div style="margin-top:10px;font-size:12px;color:var(--muted)">O monto total fijo:</div>
+   880→    <div class="pozo-config"><input type="number" id="inp-monto" placeholder="Monto total..." min="0" value="${(window.S.pozo||{}).monto||''}"><button class="btn-gold" onclick="setPozoMonto()">Aplicar</button></div>
+   881→    </div>`;
+   882→  } else {
+   883→    h+=`<div style="font-size:12px;color:var(--muted);margin-bottom:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px">El monto del pozo es configurado por el organizador.</div>`;
+   884→  }
+   885→  if((window.S.players||[]).length && pozo.total>0){
+   886→    h+=`<div class="sec-title" style="margin-top:4px">💰 Tabla de premios</div><table class="rank-tbl"><thead><tr><th>Pos</th><th>Jugador</th><th style="text-align:right">Pts</th><th style="text-align:right">Premio</th><th style="text-align:right">% Pozo</th></tr></thead><tbody>`;
+   887→    list.forEach((s,i)=>{
+   888→      const prize=i===0?pozo.p1:i===1?pozo.p2:i===2?pozo.p3:0;
+   889→      const posClass=i===0?'pos-1':i===1?'pos-2':i===2?'pos-3':'';
+   890→      h+=`<tr><td><span class="pos-b ${posClass}">${i+1}</span></td><td style="font-weight:700">${s.name}</td><td style="text-align:right;font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold2)">${s.p}</td><td style="text-align:right;font-weight:700;color:${prize>0?'var(--gold)':'var(--muted)'}">${prize>0?'Bs '+prize.toLocaleString():'—'}</td><td style="text-align:right;color:var(--muted)">${i===0?'50%':i===1?'30%':i===2?'20%':'—'}</td></tr>`;
+   891→    });
+   892→    h+='</tbody></table>';
+   893→  }
+   894→  h+='</div>';
+   895→  el.innerHTML=h;
+   896→}
+   897→
+   898→// ─── RENDER HONORES ───────────────────────────────────────
+   899→function calcHonores(){
+   900→  if(!(window.S.players||[]).length) return [];
+   901→  const list=(window.S.players||[]).map(p=>({name:p,...statsV2(p)}));
+   902→  const h=[];
+   903→  const sniper=list.reduce((a,b)=>b.ex>a.ex?b:a,list[0]);
+   904→  h.push({key:'sniper',emoji:'🎯',title:'FRANCOTIRADOR',winner:sniper.ex>0?sniper.name:null,desc:`Más resultados exactos. Récord: ${sniper.ex} exactos.`,stat:`${sniper.ex} exactos`,cls:'honor-sniper'});
+   905→  const racha=list.reduce((a,b)=>b.consec>a.consec?b:a,list[0]);
+   906→  h.push({key:'racha',emoji:'🔥',title:'RACHA DE FUEGO',winner:racha.consec>0?racha.name:null,desc:`Mayor racha activa de aciertos. Racha: ${racha.consec} partidos.`,stat:`${racha.consec} seguidos`,cls:'honor-racha'});
+   907→  const cons=list.filter(p=>p.played>=5).sort((a,b)=>b.pct-a.pct)[0];
+   908→  h.push({key:'cons',emoji:'⚖️',title:'MISTER CONSISTENTE',winner:cons?cons.name:null,desc:`Mayor % de aciertos (mín 5 predicciones). Récord: ${cons?.pct||0}%.`,stat:`${cons?.pct||0}%`,cls:'honor-consistente'});
+   909→  const allM={...(window.S.gM||{}),...(window.S.eM||{})};
+   910→  const grpPts=(window.S.players||[]).map(p=>{let pp=0;Object.entries(window.S.gM||{}).forEach(([mid,m])=>{if(m.g1==='') return;const pred=((window.PREDS||{})[p]||{})[mid];if(!pred)return;const v=pts(mid,pred,m.g1,m.g2);if(v!==null)pp+=v;});return{name:p,pp};});
+   911→  const maquina=grpPts.sort((a,b)=>b.pp-a.pp)[0];
+   912→  h.push({key:'maquina',emoji:'⚙️',title:'MÁQUINA DE GRUPOS',winner:maquina&&maquina.pp>0?maquina.name:null,desc:`Más puntos en Fase de Grupos. Récord: ${maquina?.pp||0} pts.`,stat:`${maquina?.pp||0} pts`,cls:'honor-goleador'});
+   913→  const elimPts=(window.S.players||[]).map(p=>{let ep=0;Object.entries(window.S.eM||{}).forEach(([mid,m])=>{if(m.g1==='') return;const pred=((window.PREDS||{})[p]||{})[mid];if(!pred)return;const v=pts(mid,pred,m.g1,m.g2);if(v!==null)ep+=v;});return{name:p,ep};});
+   914→  const vidente=elimPts.sort((a,b)=>b.ep-a.ep)[0];
+   915→  h.push({key:'vidente',emoji:'🔮',title:'EL VIDENTE',winner:vidente&&vidente.ep>0?vidente.name:null,desc:`Más puntos en Eliminatorias. Récord: ${vidente?.ep||0} pts.`,stat:`${vidente?.ep||0} pts`,cls:'honor-predictor'});
+   916→  const sorted=list.slice().sort((a,b)=>b.p-a.p);
+   917→  const top3=sorted.slice(0,3);
+   918→  const incomp=top3.length?top3.reduce((a,b)=>b.ex<a.ex?b:a,top3[0]):null;
+   919→  h.push({key:'incomp',emoji:'🤡',title:'EL INCOMPRENDIDO',winner:incomp&&incomp.p>0?incomp.name:null,desc:'Top 3 con menos exactos. Gana sin clavar el marcador.',stat:incomp?`${incomp.p}pts, ${incomp.ex} exactos`:'',cls:'honor-ironico'});
+   920→
+   921→  // ── PREMIOS GRACIOSOS ──────────────────────────────────
+   922→  // 1. El farolero (peor puntuación)
+   923→  const colero=list.slice().sort((a,b)=>a.p-b.p)[0];
+   924→  h.push({key:'colero',emoji:'🪣',title:'FAROLERO MAYOR',winner:colero&&colero.played>0?colero.name:null,desc:`El que peor le fue en el torneo. Honestidad brutal: ${colero?.p||0} pts en ${colero?.played||0} predicciones. ¡Próximo Mundial!`,stat:`${colero?.p||0} pts`,cls:'honor-ironico'});
+   925→
+   926→  // 2. El optimista (apostó por marcadores más amplios = mayor suma de goles predichos)
+   927→  const optimistScores=(window.S.players||[]).map(p=>{
+   928→    let sumGoles=0, cnt=0;
+   929→    Object.values((window.PREDS||{})[p]||{}).forEach(pred=>{
+   930→      if(pred&&pred.g1!==undefined&&pred.g2!==undefined){sumGoles+=(+pred.g1)+(+pred.g2);cnt++;}
+   931→    });
+   932→    return{name:p,avg:cnt>0?sumGoles/cnt:0,total:sumGoles,cnt};
+   933→  });
+   934→  const optimista=optimistScores.filter(p=>p.cnt>=5).sort((a,b)=>b.avg-a.avg)[0];
+   935→  h.push({key:'optimista',emoji:'🚀',title:'EL MÁS OPTIMISTA',winner:optimista?optimista.name:null,desc:`Apostó por los marcadores más amplios. Promedio de ${optimista?optimista.avg.toFixed(1):0} goles por partido. ¡Cree en el fútbol total!`,stat:`${optimista?optimista.avg.toFixed(1):0} goles/partido`,cls:'honor-goleador'});
+   936→
+   937→  // 3. El indeciso (más empates apostados)
+   938→  const empateros=(window.S.players||[]).map(p=>{
+   939→    let ties=0;
+   940→    Object.values((window.PREDS||{})[p]||{}).forEach(pred=>{
+   941→      if(pred&&+pred.g1===(+pred.g2)) ties++;
+   942→    });
+   943→    return{name:p,ties};
+   944→  });
+   945→  const empatero=empateros.filter(p=>p.ties>0).sort((a,b)=>b.ties-a.ties)[0];
+   946→  h.push({key:'empatero',emoji:'🤝',title:'SEÑOR EMPATE',winner:empatero&&empatero.ties>0?empatero.name:null,desc:`El más indeciso: apostó ${empatero?.ties||0} empates. Nunca elige un ganador. La paz interior tiene precio.`,stat:`${empatero?.ties||0} empates apostados`,cls:'honor-consistente'});
+   947→
+   948→  // 4. El kamikaze (más predicciones con marcadores altísimos, ej suma >= 6)
+   949→  const kamikazePlayers=(window.S.players||[]).map(p=>{
+   950→    let locos=0;
+   951→    Object.values((window.PREDS||{})[p]||{}).forEach(pred=>{
+   952→      if(pred&&(+pred.g1)+(+pred.g2)>=6) locos++;
+   953→    });
+   954→    return{name:p,locos};
+   955→  });
+   956→  const kamikaze=kamikazePlayers.filter(p=>p.locos>0).sort((a,b)=>b.locos-a.locos)[0];
+   957→  h.push({key:'kamikaze',emoji:'💥',title:'EL KAMIKAZE',winner:kamikaze&&kamikaze.locos>0?kamikaze.name:null,desc:`Apostó ${kamikaze?.locos||0} partidos con 6 o más goles totales. Cree que todos los partidos terminan como NBA. 🏀`,stat:`${kamikaze?.locos||0} goleadas apostadas`,cls:'honor-racha'});
+   958→
+   959→  // 5. El dormido (menos predicciones cargadas, mín 1 partido jugado)
+   960→  const played2=Object.values({...(window.S.gM||{}),...(window.S.eM||{})}).filter(m=>m.g1!=='').length;
+   961→  const dormidos=(window.S.players||[]).map(p=>({name:p,played:statsV2(p).played})).filter(p=>played2>0);
+   962→  const dormido=dormidos.sort((a,b)=>a.played-b.played)[0];
+   963→  h.push({key:'dormido',emoji:'😴',title:'EL DORMIDO',winner:dormido&&played2>0?dormido.name:null,desc:`Solo cargó ${dormido?.played||0} predicciones de ${played2} partidos jugados. Probablemente se enteró del Mundial por otro grupo de WhatsApp.`,stat:`${dormido?.played||0}/${played2} predicciones`,cls:'honor-ironico'});
+   964→
+   965→  return h;
+   966→}
+   967→
+   968→function renderHonores(){
+   969→  const el=document.getElementById('sec-honores');
+   970→  const honores=calcHonores();
+   971→  let h=`<div style="padding-top:4px"><div class="sec-title">🏅 Premios & Honores</div>
+   972→  <div style="font-size:12px;color:var(--muted);margin-bottom:14px">Hacé click en "Ver certificado" para el diploma de cada ganador.</div>
+   973→  <div class="honores-grid">`;
+   974→  honores.forEach(h2=>{
+   975→    const hasWinner=!!h2.winner;
+   976→    h+=`<div class="honor-card ${h2.cls}"><div class="honor-emoji">${h2.emoji}</div><div class="honor-title">${h2.title}</div><div class="honor-winner">${hasWinner?h2.winner:'Sin datos aún'}</div><div class="${hasWinner?'honor-desc':'honor-empty'}">${h2.desc}</div>${hasWinner?`<div style="margin-top:10px"><button class="btn-sm btn-outline" onclick="showCert('${h2.key}')">📜 Ver certificado</button></div>`:''}</div>`;
+   977→  });
+   978→  h+='</div>';
+   979→  if((window.S.players||[]).length){
+   980→    const list=(window.S.players||[]).map(p=>({name:p,...statsV2(p)})).sort((a,b)=>b.p-a.p);
+   981→    h+=`<div class="sec-title" style="margin-top:8px">📊 Estadísticas completas</div><div style="overflow-x:auto"><table class="rank-tbl"><thead><tr><th>Jugador</th><th style="text-align:right">Pts</th><th style="text-align:right">Exactos 🎯</th><th style="text-align:right">Ganados</th><th style="text-align:right">Fallidos</th><th style="text-align:right">% Exactos</th><th style="text-align:right">Racha</th><th style="text-align:right">Pred hechas</th></tr></thead><tbody>`;
+   982→    list.forEach((s,i)=>{
+   983→      const posClass=i===0?'pos-1':i===1?'pos-2':i===2?'pos-3':'';
+   984→      h+=`<tr><td><span class="pos-b ${posClass}" style="margin-right:6px">${i+1}</span><strong>${s.name}</strong></td><td style="text-align:right;font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold2)">${s.p}</td><td style="text-align:right;color:var(--green)">${s.ex}</td><td style="text-align:right;color:var(--neon)">${s.w}</td><td style="text-align:right;color:var(--red)">${s.zeros}</td><td style="text-align:right;color:var(--muted)">${s.pct}%</td><td style="text-align:right;color:${s.consec>=3?'var(--red)':'var(--muted)'}">${s.consec>=3?'🔥':''} ${s.consec}</td><td style="text-align:right;color:var(--muted)">${s.played}</td></tr>`;
+   985→    });
+   986→    h+='</tbody></table></div>';
+   987→  }
+   988→  h+='</div>';
+   989→  el.innerHTML=h;
+   990→}
+   991→
+   992→function showCert(key){
+   993→  const honores=calcHonores();
+   994→  const honor=honores.find(h=>h.key===key);
+   995→  if(!honor||!honor.winner) return;
+   996→  const st=statsV2(honor.winner);
+   997→  const funnyKeys=['colero','optimista','empatero','kamikaze','dormido'];
+   998→  document.getElementById('certEmoji').textContent=honor.emoji;
+   999→  document.getElementById('certAward').textContent=honor.title;
+  1000→  document.getElementById('certName').textContent=honor.winner.toUpperCase();
+  1001→  document.getElementById('certDesc').textContent=honor.desc;
+  1002→  document.getElementById('certPts').textContent=funnyKeys.includes(key)?honor.stat.toUpperCase():`${st.p} PUNTOS · ${st.ex} EXACTOS`;
+  1003→  document.getElementById('certDate').textContent=`Mundial 2026 · ${new Date().toLocaleDateString('es-AR',{year:'numeric',month:'long',day:'numeric'})}`;
+  1004→  // Funny certs get a special border color
+  1005→  const certBox=document.getElementById('certBox');
+  1006→  if(funnyKeys.includes(key)){certBox.style.borderColor='var(--red)';certBox.style.boxShadow='0 0 60px rgba(255,79,106,.2)';}
+  1007→  else{certBox.style.borderColor='var(--gold)';certBox.style.boxShadow='0 0 60px rgba(245,200,66,.2)';}
+  1008→  document.getElementById('certModal').classList.add('open');
+  1009→}
+  1010→function closeCert(){document.getElementById('certModal').classList.remove('open')}
+  1011→
+  1012→// ─── RENDER PLAYERS ───────────────────────────────────────
+  1013→function renderPlayers(){
+  1014→  const el=document.getElementById('sec-players');
+  1015→  const isAdm=window.isAdmin;
+  1016→  let h=`<div style="padding-top:4px"><div class="sec-title">Jugadores</div>`;
+  1017→  if(isAdm){
+  1018→    h+=`<div class="admin-panel"><div class="admin-hint">👑 ADMIN — Podés agregar y quitar jugadores</div><div class="add-row"><input type="text" id="pname" placeholder="Nombre del jugador..." maxlength="20" style="flex:1"/><button class="btn" onclick="addPlayer()">+ Agregar</button></div></div>`;
+  1019→  } else {
+  1020→    h+=`<div style="font-size:12px;color:var(--muted);margin-bottom:12px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px">Estás jugando como <strong style="color:var(--neon)">${window.myName||'?'}</strong>. Entrás automáticamente al completar tu primer predicción.</div>`;
+  1021→  }
+  1022→  if(!(window.S.players||[]).length) h+='<div style="text-align:center;padding:1.5rem;color:var(--muted);font-size:13px">Sin participantes aún</div>';
+  1023→  else{
+  1024→    h+='<div class="p-grid">';
+  1025→    (window.S.players||[]).forEach(p=>{
+  1026→      const st=statsV2(p);
+  1027→      const isMe=p===window.myName;
+  1028→      h+=`<div class="p-card${isMe?' me':''}"><div class="p-name">${p}${isMe?' <span style="font-size:10px;color:var(--neon)">(vos)</span>':''}</div><div class="p-stat">${st.p} pts · ${st.ex} exactos</div>${isAdm?`<button class="btn-sm btn-del" onclick="removePlayer('${p}')">✕ Quitar</button>`:''}</div>`;
+  1029→    });
+  1030→    h+='</div>';
+  1031→  }
+  1032→  h+='</div>';
+  1033→  el.innerHTML=h;
+  1034→}
+  1035→
+  1036→// ─── RENDER GRUPOS ────────────────────────────────────────
+  1037→let activeGrp='A';
+  1038→let gruposView='fecha'; // 'fecha' | 'grupo'
+  1039→
+  1040→function renderGrupos(){
+  1041→  const el=document.getElementById('sec-grupos');
+  1042→  let h=`<div style="padding-top:4px">
+  1043→  <div style="display:flex;gap:6px;margin-bottom:12px;background:rgba(0,0,0,.3);border-radius:12px;padding:4px;">
+  1044→    <button onclick="setGruposView('fecha')" style="flex:1;padding:8px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:all .15s;background:${gruposView==='fecha'?'rgba(0,220,255,.2)':'transparent'};color:${gruposView==='fecha'?'var(--neon)':'var(--muted)'};">📅 Por Fecha</button>
+  1045→    <button onclick="setGruposView('grupo')" style="flex:1;padding:8px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:all .15s;background:${gruposView==='grupo'?'rgba(0,220,255,.2)':'transparent'};color:${gruposView==='grupo'?'var(--neon)':'var(--muted)'};">🌍 Por Grupo</button>
+  1046→  </div>`;
+  1047→
+  1048→  if(gruposView==='fecha'){
+  1049→    // Collect all group matches sorted by date
+  1050→    const allMatches=[];
+  1051→    Object.keys(window.GM||{}).forEach(g=>{
+  1052→      (window.GM[g]||[]).forEach((m,i)=>{
+  1053→        const id='g_'+g+'_'+i;
+  1054→        allMatches.push({id,g,date:m[0],t1:m[1],t2:m[2],data:window.S.gM[id]||{t1:m[1],t2:m[2],date:m[0],g1:'',g2:''}});
+  1055→      });
+  1056→    });
+  1057→    // Parse dates for sorting (format: "DD Jun" or "DD Jul")
+  1058→    const months={'Jun':6,'Jul':7};
+  1059→    allMatches.sort((a,b)=>{
+  1060→      const pa=a.date.split(' '),pb=b.date.split(' ');
+  1061→      const da=new Date(2026,(months[pa[1]]||6)-1,parseInt(pa[0]));
+  1062→      const db=new Date(2026,(months[pb[1]]||6)-1,parseInt(pb[0]));
+  1063→      return da-db;
+  1064→    });
+  1065→    // Group by date
+  1066→    const byDate={};
+  1067→    allMatches.forEach(m=>{
+  1068→      if(!byDate[m.date]) byDate[m.date]=[];
+  1069→      byDate[m.date].push(m);
+  1070→    });
+  1071→    Object.keys(byDate).forEach(date=>{
+  1072→      const doneCount=byDate[date].filter(m=>m.data.g1!=='').length;
+  1073→      h+=`<div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px">
+  1074→        <div style="font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold);letter-spacing:1px">📅 ${date}</div>
+  1075→        <span style="font-size:10px;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:3px 10px;">${doneCount}/${byDate[date].length} jugados</span>
+  1076→      </div>`;
+  1077→      byDate[date].forEach(m=>{
+  1078→        h+=`<div style="position:relative">${matchCard(m.id,m.data,false)}<div style="position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;background:rgba(124,92,255,.15);border:1px solid rgba(124,92,255,.3);border-radius:20px;padding:2px 8px;color:var(--purple)">Grupo ${m.g}</div></div>`;
+  1079→      });
+  1080→    });
+  1081→  } else {
+  1082→    h+='<div class="g-tabs">';
+  1083→    Object.keys(window.GM||{}).forEach(g=>{h+=`<button class="g-tab ${g===activeGrp?'on':''}" onclick="setGrp('${g}')">Grupo ${g}</button>`;});
+  1084→    h+='</div><div class="grp-teams">';
+  1085→    (window.GROUPS||{})[activeGrp].forEach(t=>{h+=`<span class="team-pill">${t}</span>`;});
+  1086→    h+='</div>';
+  1087→    (window.GM||{})[activeGrp].forEach((m,i)=>{
+  1088→      const id='g_'+activeGrp+'_'+i;
+  1089→      h+=matchCard(id,window.S.gM[id]||{t1:m[1],t2:m[2],date:m[0],g1:'',g2:''},false);
+  1090→    });
+  1091→  }
+  1092→  h+='</div>';
+  1093→  el.innerHTML=h;
+  1094→}
+  1095→function setGrp(g){activeGrp=g;renderGrupos();}
+  1096→function setGruposView(v){gruposView=v;renderGrupos();}
+  1097→
+  1098→// ─── RENDER ELIM ──────────────────────────────────────────
+  1099→function renderElim(){
+  1100→  const el=document.getElementById('sec-elim');
+  1101→  let h='<div style="padding-top:4px"><div class="elim-note">Los equipos se completan conforme se cargan los resultados de grupos.</div>';
+  1102→  (window.EROUNDS||[]).forEach(r=>{
+  1103→    const matches=[];
+  1104→    for(let i=0;i<r.count;i++) matches.push({id:'e_'+r.id+'_'+i,...(window.S.eM['e_'+r.id+'_'+i]||{t1:'Por definir',t2:'Por definir',date:r.dates,g1:'',g2:''})});
+  1105→    const done=matches.filter(m=>m.g1!=='').length;
+  1106→    h+=`<div class="phase-hdr"><span class="phase-name">${r.name}</span><span class="phase-info">${r.dates} · ${done}/${r.count}</span></div>`;
+  1107→    matches.forEach(m=>{h+=matchCard(m.id,m,true);});
+  1108→  });
+  1109→  h+='</div>';
+  1110→  el.innerHTML=h;
+  1111→}
+  1112→
+  1113→// ─── MATCH CARD ───────────────────────────────────────────
+  1114→function matchCard(id,m,isElim){
+  1115→  const done   = m.g1!==''&&m.g2!=='';
+  1116→  const locked = !!m.locked && !done;          // en curso / apostado cerrado
+  1117→  const pend   = isElim&&(m.t1==='Por definir'||m.t2==='Por definir');
+  1118→  const myPred = ((window.PREDS||{})[window.myName]||{})[id];
+  1119→
+  1120→  let cardClass = 'm-card';
+  1121→  if(done)   cardClass += ' done';
+  1122→  if(locked) cardClass += ' locked';
+  1123→
+  1124→  let h=`<div class="${cardClass}">
+  1125→    <div class="m-top">
+  1126→      <span class="m-date">${m.date||''}</span>
+  1127→      <span class="m-teams">${m.t1} <span style="color:var(--muted);font-size:11px;font-weight:400">vs</span> ${m.t2}</span>`;
+  1128→
+  1129→  if(done)
+  1130→    h+=`<span class="m-badge b-done">${m.g1} - ${m.g2} ✓</span>`;
+  1131→  else if(locked)
+  1132→    h+=`<span class="m-badge b-locked">🔒 En curso</span>`;
+  1133→  else
+  1134→    h+=`<span class="m-badge b-pend">Pendiente</span>`;
+  1135→
+  1136→  h+='</div>';
+  1137→
+  1138→  // ── Panel ADMIN ──
+  1139→  if(!done && !pend && window.isAdmin){
+  1140→    if(locked){
+  1141→      // Partido bloqueado: cargar resultado final
+  1142→      h+=`<div class="res-row" style="background:rgba(245,200,66,.05);border-radius:8px;padding:6px;margin-bottom:4px">
+  1143→        <span style="font-size:10px;color:var(--gold);font-weight:700">👑 RESULTADO FINAL:</span>
+  1144→        <input class="s-in" type="number" id="r1-${id}" min="0" max="20" placeholder="L"/>
+  1145→        <span class="s-sep">–</span>
+  1146→        <input class="s-in" type="number" id="r2-${id}" min="0" max="20" placeholder="V"/>
+  1147→        <button class="btn-sm btn-outline" onclick="saveResult('${id}')">✓ Guardar</button>
+  1148→      </div>
+  1149→      <div style="display:flex;gap:6px;margin-bottom:4px">
+  1150→        <button class="btn-sm" style="background:rgba(255,79,106,.12);border:1px solid rgba(255,79,106,.3);color:var(--red)" onclick="lockMatch('${id}',false)">🔓 Reabrir apuestas</button>
+  1151→      </div>`;
+  1152→    } else {
+  1153→      // Partido abierto: puede bloquearlo o cargar resultado directo
+  1154→      h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;background:rgba(245,200,66,.04);border-radius:8px;padding:6px">
+  1155→        <span style="font-size:10px;color:var(--gold);font-weight:700;align-self:center">👑 ADMIN:</span>
+  1156→        <button class="btn-sm" style="background:rgba(255,165,0,.15);border:1px solid rgba(255,165,0,.4);color:#ffa500" onclick="lockMatch('${id}',true)">🔒 Cerrar apuestas (en curso)</button>
+  1157→        <span style="font-size:10px;color:var(--muted);align-self:center">o cargá el resultado directo:</span>
+  1158→        <input class="s-in" type="number" id="r1-${id}" min="0" max="20" placeholder="L"/>
+  1159→        <span class="s-sep">–</span>
+  1160→        <input class="s-in" type="number" id="r2-${id}" min="0" max="20" placeholder="V"/>
+  1161→        <button class="btn-sm btn-outline" onclick="saveResult('${id}')">✓ Guardar</button>
+  1162→      </div>`;
+  1163→    }
+  1164→  }
+  1165→
+  1166→  // ── Predicciones de jugadores ──
+  1167→  if((window.S.players||[]).length){
+  1168→    h+='<div class="pred-grid">';
+  1169→    (window.S.players||[]).forEach(p=>{
+  1170→      const pred=((window.PREDS||{})[p]||{})[id];
+  1171→      const isMe=p===window.myName;
+  1172→      let badge='',col='var(--muted)';
+  1173→      if(done&&pred){
+  1174→        const v=pts(id, pred, m.g1, m.g2);   // ← pasamos id
+  1175→        if(v===5){badge=' +5🎯';col='var(--green)';}
+  1176→        else if(v===3){badge=' +3✓';col='var(--neon)';}
+  1177→        else if(v===1){badge=' +1';col='var(--gold)';}
+  1178→        else{badge=' 0';col='var(--red)';}
+  1179→      }
+  1180→      h+=`<div class="pred-cell${isMe?' mine':''}"><div class="pred-name">${p}${isMe?' ✏️':''}</div>`;
+  1181→
+  1182→      if(done && pred){
+  1183→        // Resultado cargado → mostrar predicción con puntaje
+  1184→        h+=`<div class="pred-val" style="color:${col}">${pred.g1}–${pred.g2}${badge}</div>`;
+  1185→      } else if(done && !pred){
+  1186→        h+=`<div class="pred-val" style="color:rgba(106,138,173,.3)">—</div>`;
+  1187→      } else if(locked){
+  1188→        // Partido en curso → mostrar predicción de cada uno (ya no se puede editar)
+  1189→        if(pred)
+  1190→          h+=`<div class="pred-val" style="color:var(--gold)">🔒 $${pred.g1}–${pred.g2}</div>`;
+  1191→        else
+  1192→          h+=`<div class="pred-val" style="color:rgba(106,138,173,.3)">— cerrado</div>`;
+  1193→      } else if(!pend && isMe){
+  1194→        // Partido abierto y es mi celda → input editable
+  1195→        const v=pred?(pred.g1+'-'+pred.g2):'';
+  1196→        h+=`<input class="pred-in" type="text" placeholder="ej: 2-1" value="${v}" onchange="savePred('${id}','${p}',this.value)"/>`;
+  1197→      } else if(!done && pred){
+  1198→        // Otro jugador ya cargó (no revelar el marcador)
+  1199→        h+=`<div class="pred-val" style="color:var(--green);font-size:10px">✓ listo</div>`;
+  1200→      } else {
+  1201→        h+=`<div class="pred-val" style="color:rgba(106,138,173,.25)">—</div>`;
+  1202→      }
+  1203→      h+='</div>';
+  1204→    });
+  1205→    h+='</div>';
+  1206→  }
+  1207→  h+='</div>';
+  1208→  return h;
+  1209→}
+  1210→
+  1211→// ─── RENDER RULES ─────────────────────────────────────────
+  1212→function renderRules(){
+  1213→  const el=document.getElementById('sec-rules');
+  1214→  el.innerHTML=`<div style="padding-top:4px">
+  1215→  <div class="sec-title">Sistema de puntuación</div>
+  1216→  <div class="rules-card">
+  1217→    <div class="rule-row"><div class="rule-pts"><div class="rule-num">5</div><div class="rule-lbl">pts</div></div><div class="rule-txt">Resultado exacto<em>Predijiste 2-1 y terminó 2-1 ✅</em></div></div>
+  1218→    <div class="rule-row"><div class="rule-pts"><div class="rule-num">3</div><div class="rule-lbl">pts</div></div><div class="rule-txt">Ganador correcto + misma diferencia de goles<em>Predijiste 2-0, terminó 3-1 (ambos +2) ✅</em></div></div>
+  1219→    <div class="rule-row"><div class="rule-pts"><div class="rule-num">1</div><div class="rule-lbl">pt</div></div><div class="rule-txt">Solo el ganador o empate correcto<em>Predijiste 1-0, terminó 3-0 ✅ ganador</em></div></div>
+  1220→    <div class="rule-row"><div class="rule-pts"><div class="rule-num" style="color:var(--red)">0</div><div class="rule-lbl">pts</div></div><div class="rule-txt">No acertaste el ganador<em>¡Próximo partido con más suerte!</em></div></div>
+  1221→  </div>
+  1222→  <div class="sec-title">Fase Eliminatoria — Multiplicadores</div>
+  1223→  <div class="rules-card">
+  1224→    <div class="rule-row"><div class="rule-pts"><div class="rule-num">×2</div></div><div class="rule-txt">Octavos de final (32avos y Octavos)</div></div>
+  1225→    <div class="rule-row"><div class="rule-pts"><div class="rule-num">×3</div></div><div class="rule-txt">Cuartos de final</div></div>
+  1226→    <div class="rule-row"><div class="rule-pts"><div class="rule-num">×4</div></div><div class="rule-txt">Semifinales</div></div>
+  1227→    <div class="rule-row"><div class="rule-pts"><div class="rule-num">×5</div></div><div class="rule-txt">Gran Final 🏆</div></div>
+  1228→  </div>
+  1229→  <div class="sec-title">Distribución del Pozo</div>
+  1230→  <div class="rules-card">
+  1231→    <div class="rule-row"><div class="rule-pts"><div class="rule-num" style="color:var(--gold)">50%</div><div class="rule-lbl">1ro</div></div><div class="rule-txt">El ganador de la tabla se lleva la mitad del pozo.</div></div>
+  1232→    <div class="rule-row"><div class="rule-pts"><div class="rule-num" style="color:var(--silver)">30%</div><div class="rule-lbl">2do</div></div><div class="rule-txt">El subcampeón recibe el 30% del pozo.</div></div>
+  1233→    <div class="rule-row"><div class="rule-pts"><div class="rule-num" style="color:var(--bronze)">20%</div><div class="rule-lbl">3ro</div></div><div class="rule-txt">El tercer clasificado recibe el 20% del pozo.</div></div>
+  1234→  </div>
+  1235→  <div class="sec-title">Privacidad de predicciones</div>
+  1236→  <div class="rules-card" style="font-size:12px;color:var(--text);line-height:1.8">
+  1237→    🔒 Antes de que se juegue un partido, solo ves si alguien ya cargó su predicción (<span style="color:var(--green)">✓ listo</span>) pero no el marcador exacto.<br>
+  1238→    🏁 Una vez cargado el resultado, se revelan todas las predicciones con su puntaje.<br>
+  1239→    ✏️ Solo puedes editar tus propias predicciones.<br>
+  1240→    👑 Solo el EMPERADOR puede cargar resultados y configurar el pozo.
+  1241→  </div>
+  1242→  <div class="sec-title">Compartir por WhatsApp</div>
+  1243→  <button class="btn" onclick="genWSP()">📲 Generar tabla para WhatsApp</button>
+  1244→  <div id="wsp-out" class="wsp-area"></div>
+  1245→  <button id="copy-btn" class="copy-btn" onclick="copyWSP()">📋 Copiar texto</button>
+  1246→  </div>`;
+  1247→}
+  1248→
+  1249→function genWSP(){
+  1250→  const out=document.getElementById('wsp-out');
+  1251→  const cbtn=document.getElementById('copy-btn');
+  1252→  if(!(window.S.players||[]).length){out.style.display='none';cbtn.style.display='none';return;}
+  1253→  const list=(window.S.players||[]).map(p=>({name:p,...statsV2(p)})).sort((a,b)=>b.p-a.p);
+  1254→  const pozo=calcPozo();
+  1255→  const medals=['🥇','🥈','🥉'];
+  1256→  let msg='🏆 *JUEGO MUNDIAL 2026*\n📊 Tabla actualizada\n\n';
+  1257→  list.forEach((s,i)=>{msg+=`${medals[i]||`${i+1}.`} *${s.name}* — ${s.p} pts (${s.ex} exactos)\n`;});
+  1258→  if(pozo.total>0) msg+=`\n💰 Pozo: Bs ${pozo.total.toLocaleString()} · 1ro: Bs ${pozo.p1.toLocaleString()} · 2do: Bs ${pozo.p2.toLocaleString()} · 3ro: Bs ${pozo.p3.toLocaleString()}`;
+  1259→  const played=Object.values({...(window.S.gM||{}),...(window.S.eM||{})}).filter(m=>m.g1!=='').length;
+  1260→  msg+=`\n\n⚽ Partidos jugados: ${played}/104\n_5pts exacto · 3pts misma diferencia · 1pt ganador_`;
+  1261→  out.textContent=msg;out.style.display='block';cbtn.style.display='inline-block';
+  1262→}
+  1263→function copyWSP(){
+  1264→  const out=document.getElementById('wsp-out');
+  1265→  if(!out||!out.textContent) return;
+  1266→  navigator.clipboard?.writeText(out.textContent).then(()=>{
+  1267→    const btn=document.getElementById('copy-btn');btn.textContent='¡Copiado! ✓';
+  1268→    setTimeout(()=>{btn.textContent='📋 Copiar texto';},2000);
+  1269→  }).catch(()=>{});
+  1270→}
+  1271→
+  1272→// ─── NAVIGATION ───────────────────────────────────────────
+  1273→function goTab(name){
+  1274→  const ns=['ranking','dashboard','honores','players','grupos','elim','rules','equipos','auditoria'];
+  1275→  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('on',ns[i]===name));
+  1276→  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  1277→  const sec=document.getElementById('sec-'+name);
+  1278→  if(sec) sec.classList.add('on');
+  1279→  if(name==='ranking') renderRanking();
+  1280→  else if(name==='dashboard') renderDashboard();
+  1281→  else if(name==='honores') renderHonores();
+  1282→  else if(name==='players') renderPlayers();
+  1283→  else if(name==='grupos') renderGrupos();
+  1284→  else if(name==='elim') renderElim();
+  1285→  else if(name==='rules') renderRules();
+  1286→  else if(name==='equipos') renderEquipos();
+  1287→  else if(name==='auditoria') renderAuditoria();
+  1288→}
+  1289→
+  1290→function reRenderAll(){
+  1291→  const cur=document.querySelector('.tab.on')?.getAttribute('onclick')?.match(/'([^']+)'/)?.[1];
+  1292→  if(cur) goTab(cur);
+  1293→  else renderRanking();
+  1294→}
+  1295→
+  1296→function showGoal(){
+  1297→  const d=document.createElement('div');d.className='goal-pop';d.textContent='⚽';
+  1298→  document.body.appendChild(d);setTimeout(()=>d.remove(),1800);
+  1299→}
+  1300→</script>
+  1301→
+  1302→<!-- ══════════════════════════════════════════════════════════
+  1303→     📈 EQUIPOS — CENTRO DE INTELIGENCIA MUNDIALISTA
+  1304→     ══════════════════════════════════════════════════════════ -->
+  1305→<style>
+  1306→/* ── EQUIPOS TAB ── */
+  1307→.eq-hero{background:linear-gradient(135deg,rgba(0,220,255,.08),rgba(124,92,255,.08));border:1px solid rgba(0,220,255,.15);border-radius:20px;padding:20px;margin-bottom:16px;text-align:center;}
+  1308→.eq-hero-title{font-family:'Bebas Neue',cursive;font-size:28px;letter-spacing:2px;background:linear-gradient(90deg,var(--neon),var(--purple),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+  1309→.eq-hero-sub{font-size:12px;color:var(--muted);}
+  1310→
+  1311→/* Selector grid de banderas */
+  1312→.eq-flag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-bottom:18px;}
+  1313→.eq-flag-btn{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;transition:all .18s;user-select:none;}
+  1314→.eq-flag-btn:hover{border-color:rgba(0,220,255,.5);background:rgba(0,220,255,.07);transform:translateY(-2px);}
+  1315→.eq-flag-btn.active{border-color:var(--neon);background:rgba(0,220,255,.12);box-shadow:0 0 12px rgba(0,220,255,.2);}
+  1316→.eq-flag-emoji{font-size:28px;margin-bottom:4px;}
+  1317→.eq-flag-name{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.3px;}
+  1318→
+  1319→/* Perfil del equipo */
+  1320→.eq-profile{display:none;animation:fadeIn .3s ease;}
+  1321→.eq-profile.visible{display:block;}
+  1322→@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  1323→
+  1324→.eq-profile-header{background:linear-gradient(135deg,rgba(10,18,35,.95),rgba(20,10,40,.9));border:1px solid var(--border);border-radius:20px;padding:22px;margin-bottom:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+  1325→.eq-big-flag{font-size:72px;line-height:1;flex-shrink:0;}
+  1326→.eq-header-info{flex:1;min-width:200px;}
+  1327→.eq-country-name{font-family:'Bebas Neue',cursive;font-size:36px;letter-spacing:2px;color:var(--text);line-height:1;margin-bottom:4px;}
+  1328→.eq-coach{font-size:13px;color:var(--neon);font-weight:700;margin-bottom:4px;}
+  1329→.eq-system{display:inline-block;background:rgba(124,92,255,.2);border:1px solid rgba(124,92,255,.4);border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;color:var(--purple);margin-right:6px;}
+  1330→.eq-captain{display:inline-block;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;color:var(--gold);}
+  1331→
+  1332→/* Stats grid */
+  1333→.eq-stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px;}
+  1334→.eq-stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;position:relative;overflow:hidden;}
+  1335→.eq-stat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  1336→.eq-stat.c-neon::after{background:linear-gradient(90deg,var(--neon),var(--purple))}
+  1337→.eq-stat.c-gold::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+  1338→.eq-stat.c-green::after{background:linear-gradient(90deg,var(--green),#00b86c)}
+  1339→.eq-stat.c-red::after{background:linear-gradient(90deg,var(--red),#ff8fa0)}
+  1340→.eq-stat.c-purple::after{background:linear-gradient(90deg,var(--purple),#a080ff)}
+  1341→.eq-stat-val{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:.5px;line-height:1;margin-bottom:2px;}
+  1342→.eq-stat-lbl{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px;}
+  1343→.eq-stat-sub{font-size:10px;color:var(--muted);margin-top:2px;}
+  1344→
+  1345→/* Sections */
+  1346→.eq-section{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;}
+  1347→.eq-section-title{font-family:'Bebas Neue',cursive;font-size:17px;letter-spacing:1px;color:var(--gold);margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+  1348→
+  1349→/* Tactical field */
+  1350→.field-wrap{position:relative;width:100%;max-width:400px;margin:0 auto;}
+  1351→.field-svg{width:100%;border-radius:12px;}
+  1352→.field-players{position:absolute;inset:0;}
+  1353→.fp-dot{position:absolute;transform:translate(-50%,-50%);text-align:center;cursor:default;}
+  1354→.fp-circle{width:32px;height:32px;border-radius:50%;background:rgba(0,220,255,.18);border:2px solid var(--neon);display:flex;align-items:center;justify-content:center;margin:0 auto 2px;font-size:10px;font-weight:700;color:var(--neon);}
+  1355→.fp-circle.gk{background:rgba(245,200,66,.18);border-color:var(--gold);color:var(--gold);}
+  1356→.fp-name{font-size:8px;font-weight:700;color:var(--text);white-space:nowrap;background:rgba(4,8,14,.85);border-radius:4px;padding:1px 4px;}
+  1357→
+  1358→/* Key players */
+  1359→.eq-players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;}
+  1360→.eq-player-card{background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+  1361→.eq-player-pos{font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+  1362→.eq-player-name{font-size:12px;font-weight:700;color:var(--text);margin-bottom:2px;}
+  1363→.eq-player-club{font-size:10px;color:var(--muted);}
+  1364→.eq-player-val{font-size:11px;font-weight:700;color:var(--gold);margin-top:3px;}
+  1365→
+  1366→/* Probability bars */
+  1367→.prob-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  1368→.prob-lbl{font-size:11px;color:var(--text);font-weight:600;min-width:100px;}
+  1369→.prob-bar-w{flex:1;height:8px;background:rgba(30,58,95,.8);border-radius:4px;overflow:hidden;}
+  1370→.prob-bar-f{height:100%;border-radius:4px;transition:width .6s ease;}
+  1371→.prob-pct{font-size:11px;font-weight:700;color:var(--neon);min-width:36px;text-align:right;}
+  1372→
+  1373→/* Econ table */
+  1374→.eq-econ-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  1375→.eq-econ-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(30,58,95,.3);}
+  1376→.eq-econ-row:last-child{border-bottom:none;}
+  1377→.eq-econ-key{font-size:11px;color:var(--muted);}
+  1378→.eq-econ-val{font-size:12px;font-weight:700;color:var(--text);}
+  1379→
+  1380→/* Special metrics */
+  1381→.eq-metric-card{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+  1382→.eq-metric-val{font-family:'Bebas Neue',cursive;font-size:22px;color:var(--neon);line-height:1;margin-bottom:4px;}
+  1383→.eq-metric-lbl{font-size:10px;color:var(--muted);line-height:1.3;}
+  1384→
+  1385→/* Curiosities */
+  1386→.eq-curio-list{list-style:none;padding:0;}
+  1387→.eq-curio-list li{padding:7px 0;border-bottom:1px solid rgba(30,58,95,.25);font-size:12px;color:var(--text);line-height:1.5;}
+  1388→.eq-curio-list li:last-child{border-bottom:none;}
+  1389→.eq-curio-list li::before{content:'⚡ ';color:var(--gold);}
+  1390→
+  1391→/* Comparador */
+  1392→.eq-cmp-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;}
+  1393→.eq-cmp-selectors{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  1394→.eq-cmp-select{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 12px;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:600;}
+  1395→.eq-cmp-table{width:100%;border-collapse:collapse;}
+  1396→.eq-cmp-table th{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid var(--border);}
+  1397→.eq-cmp-table td{font-size:12px;padding:8px 10px;border-bottom:1px solid rgba(30,58,95,.2);color:var(--text);}
+  1398→.eq-cmp-table .cmp-winner{color:var(--green);font-weight:700;}
+  1399→.eq-cmp-table .cmp-metric{color:var(--muted);font-size:11px;}
+  1400→.eq-cmp-vs{text-align:center;font-family:'Bebas Neue',cursive;font-size:28px;color:var(--border);padding:0 8px;}
+  1401→
+  1402→/* Chart bars */
+  1403→.eq-chart-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  1404→.eq-chart-lbl{font-size:10px;color:var(--muted);min-width:80px;text-align:right;}
+  1405→.eq-chart-bar{flex:1;height:14px;background:rgba(30,58,95,.6);border-radius:7px;overflow:hidden;}
+  1406→.eq-chart-fill{height:100%;border-radius:7px;}
+  1407→.eq-chart-val{font-size:10px;font-weight:700;color:var(--text);min-width:50px;}
+  1408→
+  1409→/* Responsive */
+  1410→@media(max-width:500px){
+  1411→  .eq-profile-header{flex-direction:column;text-align:center;}
+  1412→  .eq-big-flag{font-size:56px;}
+  1413→  .eq-country-name{font-size:28px;}
+  1414→  .eq-flag-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));}
+  1415→  .eq-cmp-selectors{grid-template-columns:1fr;}
+  1416→  .eq-econ-grid{grid-template-columns:1fr;}
+  1417→  .eq-stats-grid{grid-template-columns:repeat(2,1fr);}
+  1418→}
+  1419→</style>
+  1420→
+  1421→<script>
+  1422→// ══════════════════════════════════════════════════════════
+  1423→//  📈 CENTRO DE INTELIGENCIA MUNDIALISTA — DATA & RENDER
+  1424→// ══════════════════════════════════════════════════════════
+  1425→
+  1426→const TEAMS_DATA = [
+  1427→  {
+  1428→    id:'arg', flag:'🇦🇷', name:'Argentina', grupo:'J',
+  1429→    fifa:1, elo:2055, coach:'Lionel Scaloni', system:'4-3-3',
+  1430→    captain:'Lionel Messi', valor:'€890M', edadProm:28.4,
+  1431→    mundiales:18, mejor:'Campeón', titulos:3, golesXp:1.8,
+  1432→    v:12, e:3, d:2, probClasif:94, probCampeon:18,
+  1433→    jugadorMasValioso:'Julián Álvarez (€120M)',
+  1434→    golesAnotados:2.1, golesRecibidos:0.8,
+  1435→    jugadores:[
+  1436→      {pos:'GK',name:'E. Martínez',club:'Aston Villa',val:'€40M'},
+  1437→      {pos:'DEF',name:'N. Otamendi',club:'Benfica',val:'€15M'},
+  1438→      {pos:'MED',name:'R. De Paul',club:'Atlético Madrid',val:'€40M'},
+  1439→      {pos:'MED',name:'E. Mac Allister',club:'Liverpool',val:'€70M'},
+  1440→      {pos:'DEL',name:'L. Messi',club:'Inter Miami',val:'€35M'},
+  1441→      {pos:'DEL',name:'J. Álvarez',club:'Atlético Madrid',val:'€120M'},
+  1442→    ],
+  1443→    tactico:{
+  1444→      esquema:'4-3-3',
+  1445→      posiciones:[
+  1446→        {x:50,y:88,name:'Martínez',gk:true},
+  1447→        {x:15,y:68,name:'Molina'},{x:35,y:68,name:'Romero'},{x:65,y:68,name:'Otamendi'},{x:85,y:68,name:'Acuña'},
+  1448→        {x:20,y:46,name:'De Paul'},{x:50,y:40,name:'Mac Allister'},{x:80,y:46,name:'Enzo'},
+  1449→        {x:20,y:18,name:'Di María'},{x:50,y:12,name:'Messi'},{x:80,y:18,name:'J.Álvarez'},
+  1450→      ]
+  1451→    },
+  1452→    econ:{
+  1453→      poblacion:'46M', pib:'$640B', pibPerCapita:'$13.900',
+  1454→      reservas:'$28B', inflacion:'211%', deudaPib:'88%',
+  1455→      tipoCambio:'1 USD = 1.060 ARS', riesgoPais:'1.800 pb',
+  1456→      exportPrinc:'Soja y derivados', importPrinc:'Maquinaria',
+  1457→    },
+  1458→    metricas:{
+  1459→      pibXjugador:'$24.6B', pibXgol:'$2.1B',
+  1460→      valorPlantelPib:'0.14%', reservasXjugador:'$1.08B', rankEco:47, rankFifa:1, diffRank:-46,
+  1461→    },
+  1462→    curiosidades:[
+  1463→      'Argentina es la única selección con 3 Balones de Oro en su plantel activo.',
+  1464→      'Messi fue el máximo goleador del Mundial 2022 con 7 goles.',
+  1465→      'La economía argentina es la 3ra más grande de Latinoamérica pese a la crisis.',
+  1466→      'El plantel suma más de 500 partidos internacionales entre sus titulares.',
+  1467→      'Argentina nunca fue eliminada en fase de grupos en los últimos 5 Mundiales.',
+  1468→      'La inflación argentina (211%) es la más alta entre los 48 clasificados.',
+  1469→    ]
+  1470→  },
+  1471→  {
+  1472→    id:'bra', flag:'🇧🇷', name:'Brasil', grupo:'C',
+  1473→    fifa:5, elo:2010, coach:'Dorival Júnior', system:'4-2-3-1',
+  1474→    captain:'Marquinhos', valor:'€1.1B', edadProm:27.1,
+  1475→    mundiales:22, mejor:'Campeón', titulos:5, golesXp:1.9,
+  1476→    v:10, e:4, d:2, probClasif:91, probCampeon:14,
+  1477→    jugadorMasValioso:'Vinicius Jr (€180M)',
+  1478→    golesAnotados:1.9, golesRecibidos:0.9,
+  1479→    jugadores:[
+  1480→      {pos:'GK',name:'Alisson',club:'Liverpool',val:'€45M'},
+  1481→      {pos:'DEF',name:'Marquinhos',club:'PSG',val:'€45M'},
+  1482→      {pos:'MED',name:'Casemiro',club:'Man United',val:'€25M'},
+  1483→      {pos:'MED',name:'Rodrygo',club:'Real Madrid',val:'€100M'},
+  1484→      {pos:'DEL',name:'Vinicius Jr',club:'Real Madrid',val:'€180M'},
+  1485→      {pos:'DEL',name:'Endrick',club:'Real Madrid',val:'€60M'},
+  1486→    ],
+  1487→    tactico:{
+  1488→      esquema:'4-2-3-1',
+  1489→      posiciones:[
+  1490→        {x:50,y:88,name:'Alisson',gk:true},
+  1491→        {x:12,y:68,name:'Danilo'},{x:35,y:68,name:'Marquinhos'},{x:65,y:68,name:'Militão'},{x:88,y:68,name:'Wendell'},
+  1492→        {x:35,y:50,name:'Casemiro'},{x:65,y:50,name:'Paquetá'},
+  1493→        {x:18,y:28,name:'Raphinha'},{x:50,y:28,name:'Rodrygo'},{x:82,y:28,name:'Vini Jr'},
+  1494→        {x:50,y:12,name:'Endrick'},
+  1495→      ]
+  1496→    },
+  1497→    econ:{
+  1498→      poblacion:'215M', pib:'$2.1T', pibPerCapita:'$9.700',
+  1499→      reservas:'$335B', inflacion:'4.8%', deudaPib:'88%',
+  1500→      tipoCambio:'1 USD = 5.15 BRL', riesgoPais:'180 pb',
+  1501→      exportPrinc:'Soja, petróleo, hierro', importPrinc:'Electrónica',
+  1502→    },
+  1503→    metricas:{
+  1504→      pibXjugador:'$80.8B', pibXgol:'$6.3B',
+  1505→      valorPlantelPib:'0.05%', reservasXjugador:'$12.9B', rankEco:10, rankFifa:5, diffRank:5,
+  1506→    },
+  1507→    curiosidades:[
+  1508→      'Brasil es el único país en participar en todos los Mundiales (22 de 22).',
+  1509→      'Tiene el récord de más títulos mundiales: 5 (1958, 62, 70, 94, 2002).',
+  1510→      'Vinicius Jr es el jugador más valioso del torneo con €180M.',
+  1511→      'El PIB de Brasil es el más grande entre los países sudamericanos clasificados.',
+  1512→      'Ronaldo (Fenômeno) sigue siendo el máximo goleador en Mundiales con 15 goles.',
+  1513→      'Brasil tiene reservas internacionales que cubren casi 2 años de importaciones.',
+  1514→    ]
+  1515→  },
+  1516→  {
+  1517→    id:'fra', flag:'🇫🇷', name:'Francia', grupo:'I',
+  1518→    fifa:2, elo:2048, coach:'Didier Deschamps', system:'4-2-3-1',
+  1519→    captain:'Kylian Mbappé', valor:'€1.3B', edadProm:26.5,
+  1520→    mundiales:16, mejor:'Campeón', titulos:2, golesXp:2.0,
+  1521→    v:13, e:2, d:1, probClasif:95, probCampeon:16,
+  1522→    jugadorMasValioso:'Kylian Mbappé (€180M)',
+  1523→    golesAnotados:2.3, golesRecibidos:0.7,
+  1524→    jugadores:[
+  1525→      {pos:'GK',name:'M. Maignan',club:'AC Milan',val:'€35M'},
+  1526→      {pos:'DEF',name:'T. Hernández',club:'AC Milan',val:'€60M'},
+  1527→      {pos:'MED',name:'A. Tchouaméni',club:'Real Madrid',val:'€80M'},
+  1528→      {pos:'MED',name:'A. Griezmann',club:'Atlético Madrid',val:'€35M'},
+  1529→      {pos:'DEL',name:'K. Mbappé',club:'Real Madrid',val:'€180M'},
+  1530→      {pos:'DEL',name:'O. Dembélé',club:'PSG',val:'€80M'},
+  1531→    ],
+  1532→    tactico:{
+  1533→      esquema:'4-2-3-1',
+  1534→      posiciones:[
+  1535→        {x:50,y:88,name:'Maignan',gk:true},
+  1536→        {x:12,y:68,name:'Kounde'},{x:35,y:68,name:'Upamecano'},{x:65,y:68,name:'Saliba'},{x:88,y:68,name:'T.Hernández'},
+  1537→        {x:35,y:50,name:'Tchouaméni'},{x:65,y:50,name:'Camavinga'},
+  1538→        {x:18,y:28,name:'Dembélé'},{x:50,y:28,name:'Griezmann'},{x:82,y:28,name:'Coman'},
+  1539→        {x:50,y:12,name:'Mbappé'},
+  1540→      ]
+  1541→    },
+  1542→    econ:{
+  1543→      poblacion:'68M', pib:'$3.0T', pibPerCapita:'$44.400',
+  1544→      reservas:'$240B', inflacion:'2.2%', deudaPib:'111%',
+  1545→      tipoCambio:'1 USD = 0.92 EUR', riesgoPais:'45 pb',
+  1546→      exportPrinc:'Aeronáutica, lujo, autos', importPrinc:'Energía, electrónica',
+  1547→    },
+  1548→    metricas:{
+  1549→      pibXjugador:'$115B', pibXgol:'$8.1B',
+  1550→      valorPlantelPib:'0.04%', reservasXjugador:'$9.2B', rankEco:7, rankFifa:2, diffRank:5,
+  1551→    },
+  1552→    curiosidades:[
+  1553→      'Francia ganó el Mundial del 98 con 12 jugadores hijos de inmigrantes.',
+  1554→      'Mbappé es el capitán más joven de la historia de Les Bleus.',
+  1555→      'El plantel francés tiene un valor de mercado superior al PIB de 30 países.',
+  1556→      'Griezmann suma más partidos mundialistas que cualquier francés vivo.',
+  1557→      'Francia exporta más "lujo" que cualquier nación participante del torneo.',
+  1558→      'El índice de desarrollo humano de Francia es el 28vo del mundo.',
+  1559→    ]
+  1560→  },
+  1561→  {
+  1562→    id:'esp', flag:'🇪🇸', name:'España', grupo:'H',
+  1563→    fifa:3, elo:2040, coach:'Luis de la Fuente', system:'4-3-3',
+  1564→    captain:'Álvaro Morata', valor:'€950M', edadProm:25.8,
+  1565→    mundiales:16, mejor:'Campeón', titulos:1, golesXp:1.7,
+  1566→    v:11, e:4, d:2, probClasif:91, probCampeon:12,
+  1567→    jugadorMasValioso:'Pedri (€120M)',
+  1568→    golesAnotados:1.8, golesRecibidos:0.6,
+  1569→    jugadores:[
+  1570→      {pos:'GK',name:'U. Simón',club:'Athletic Club',val:'€25M'},
+  1571→      {pos:'DEF',name:'D. Carvajal',club:'Real Madrid',val:'€20M'},
+  1572→      {pos:'MED',name:'Pedri',club:'Barcelona',val:'€120M'},
+  1573→      {pos:'MED',name:'Gavi',club:'Barcelona',val:'€90M'},
+  1574→      {pos:'DEL',name:'Á. Morata',club:'Atlético Madrid',val:'€30M'},
+  1575→      {pos:'DEL',name:'L. Yamal',club:'Barcelona',val:'€130M'},
+  1576→    ],
+  1577→    tactico:{
+  1578→      esquema:'4-3-3',
+  1579→      posiciones:[
+  1580→        {x:50,y:88,name:'U.Simón',gk:true},
+  1581→        {x:12,y:68,name:'Carvajal'},{x:35,y:68,name:'Le Normand'},{x:65,y:68,name:'Laporte'},{x:88,y:68,name:'Cucurella'},
+  1582→        {x:22,y:46,name:'Pedri'},{x:50,y:42,name:'Rodri'},{x:78,y:46,name:'Gavi'},
+  1583→        {x:18,y:16,name:'Yamal'},{x:50,y:10,name:'Morata'},{x:82,y:16,name:'Williams'},
+  1584→      ]
+  1585→    },
+  1586→    econ:{
+  1587→      poblacion:'47M', pib:'$1.6T', pibPerCapita:'$33.000',
+  1588→      reservas:'$92B', inflacion:'3.5%', deudaPib:'107%',
+  1589→      tipoCambio:'1 USD = 0.92 EUR', riesgoPais:'90 pb',
+  1590→      exportPrinc:'Autos, maquinaria, alimentos', importPrinc:'Petróleo, gas',
+  1591→    },
+  1592→    metricas:{
+  1593→      pibXjugador:'$61.5B', pibXgol:'$4.2B',
+  1594→      valorPlantelPib:'0.06%', reservasXjugador:'$3.5B', rankEco:15, rankFifa:3, diffRank:12,
+  1595→    },
+  1596→    curiosidades:[
+  1597→      'España ganó el Mundial 2010, 2 Eurocopas y la Nations League consecutivamente.',
+  1598→      'Lamine Yamal puede ser el jugador más joven en marcar en un Mundial.',
+  1599→      'La tasa de desempleo juvenil en España supera el 25%, la más alta de los clasificados europeos.',
+  1600→      'Rodri fue el Balón de Oro 2024, primer español en lograrlo en 14 años.',
+  1601→      'España ha ganado más trofeos UEFA en los últimos 20 años que cualquier otra nación.',
+  1602→      'El turismo representa el 12.4% del PIB español, récord entre los clasificados.',
+  1603→    ]
+  1604→  },
+  1605→  {
+  1606→    id:'eng', flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', name:'Inglaterra', grupo:'L',
+  1607→    fifa:4, elo:2020, coach:'Gareth Southgate', system:'4-3-3',
+  1608→    captain:'Harry Kane', valor:'€1.1B', edadProm:27.2,
+  1609→    mundiales:16, mejor:'Campeón', titulos:1, golesXp:1.6,
+  1610→    v:10, e:5, d:2, probClasif:89, probCampeon:10,
+  1611→    jugadorMasValioso:'Jude Bellingham (€180M)',
+  1612→    golesAnotados:1.7, golesRecibidos:0.8,
+  1613→    jugadores:[
+  1614→      {pos:'GK',name:'J. Pickford',club:'Everton',val:'€18M'},
+  1615→      {pos:'DEF',name:'K. Walker',club:'Man City',val:'€15M'},
+  1616→      {pos:'MED',name:'J. Bellingham',club:'Real Madrid',val:'€180M'},
+  1617→      {pos:'MED',name:'D. Rice',club:'Arsenal',val:'€100M'},
+  1618→      {pos:'DEL',name:'H. Kane',club:'Bayern Munich',val:'€80M'},
+  1619→      {pos:'DEL',name:'P. Foden',club:'Man City',val:'€120M'},
+  1620→    ],
+  1621→    tactico:{
+  1622→      esquema:'4-3-3',
+  1623→      posiciones:[
+  1624→        {x:50,y:88,name:'Pickford',gk:true},
+  1625→        {x:12,y:68,name:'Walker'},{x:35,y:68,name:'Stones'},{x:65,y:68,name:'Maguire'},{x:88,y:68,name:'Trippier'},
+  1626→        {x:22,y:46,name:'Rice'},{x:50,y:42,name:'Bellingham'},{x:78,y:46,name:'Saka'},
+  1627→        {x:18,y:16,name:'Foden'},{x:50,y:10,name:'Kane'},{x:82,y:16,name:'Sterling'},
+  1628→      ]
+  1629→    },
+  1630→    econ:{
+  1631→      poblacion:'68M', pib:'$3.1T', pibPerCapita:'$46.000',
+  1632→      reservas:'$175B', inflacion:'4.0%', deudaPib:'101%',
+  1633→      tipoCambio:'1 USD = 0.79 GBP', riesgoPais:'30 pb',
+  1634→      exportPrinc:'Servicios financieros, autos', importPrinc:'Energía, alimentos',
+  1635→    },
+  1636→    metricas:{
+  1637→      pibXjugador:'$119B', pibXgol:'$7.4B',
+  1638→      valorPlantelPib:'0.04%', reservasXjugador:'$6.7B', rankEco:6, rankFifa:4, diffRank:2,
+  1639→    },
+  1640→    curiosidades:[
+  1641→      '"It\'s coming home" es el lamento más famoso del fútbol mundial desde 1996.',
+  1642→      'Inglaterra fue el primer campeón mundial de la historia en 1966.',
+  1643→      'La Premier League genera más ingresos que el PIB de varios países participantes.',
+  1644→      'Bellingham fue el primer jugador en marcar en 5 debuts consecutivos con el Real Madrid.',
+  1645→      'Londres es el mayor centro financiero del mundo junto con Nueva York.',
+  1646→      'El NHS (sistema de salud) es el empleador más grande de Europa.',
+  1647→    ]
+  1648→  },
+  1649→  {
+  1650→    id:'ger', flag:'🇩🇪', name:'Alemania', grupo:'E',
+  1651→    fifa:12, elo:1975, coach:'Julian Nagelsmann', system:'4-2-3-1',
+  1652→    captain:'Manuel Neuer', valor:'€780M', edadProm:26.9,
+  1653→    mundiales:20, mejor:'Campeón', titulos:4, golesXp:1.7,
+  1654→    v:9, e:3, d:3, probClasif:81, probCampeon:7,
+  1655→    jugadorMasValioso:'Florian Wirtz (€130M)',
+  1656→    golesAnotados:1.7, golesRecibidos:1.0,
+  1657→    jugadores:[
+  1658→      {pos:'GK',name:'M. Neuer',club:'Bayern Munich',val:'€8M'},
+  1659→      {pos:'DEF',name:'A. Rüdiger',club:'Real Madrid',val:'€30M'},
+  1660→      {pos:'MED',name:'J. Kimmich',club:'Bayern Munich',val:'€60M'},
+  1661→      {pos:'MED',name:'F. Wirtz',club:'Bayer Leverkusen',val:'€130M'},
+  1662→      {pos:'DEL',name:'K. Havertz',club:'Arsenal',val:'€70M'},
+  1663→      {pos:'DEL',name:'L. Gnabry',club:'Bayern Munich',val:'€40M'},
+  1664→    ],
+  1665→    tactico:{
+  1666→      esquema:'4-2-3-1',
+  1667→      posiciones:[
+  1668→        {x:50,y:88,name:'Neuer',gk:true},
+  1669→        {x:12,y:68,name:'Mittelstädt'},{x:35,y:68,name:'Schlotterbeck'},{x:65,y:68,name:'Rüdiger'},{x:88,y:68,name:'Kimmich'},
+  1670→        {x:35,y:50,name:'Andrich'},{x:65,y:50,name:'Goretzka'},
+  1671→        {x:18,y:28,name:'Gnabry'},{x:50,y:28,name:'Musiala'},{x:82,y:28,name:'Wirtz'},
+  1672→        {x:50,y:12,name:'Havertz'},
+  1673→      ]
+  1674→    },
+  1675→    econ:{
+  1676→      poblacion:'84M', pib:'$4.5T', pibPerCapita:'$53.000',
+  1677→      reservas:'$310B', inflacion:'2.8%', deudaPib:'64%',
+  1678→      tipoCambio:'1 USD = 0.92 EUR', riesgoPais:'20 pb',
+  1679→      exportPrinc:'Autos, maquinaria, química', importPrinc:'Energía, electrónica',
+  1680→    },
+  1681→    metricas:{
+  1682→      pibXjugador:'$173B', pibXgol:'$12.5B',
+  1683→      valorPlantelPib:'0.02%', reservasXjugador:'$11.9B', rankEco:3, rankFifa:12, diffRank:-9,
+  1684→    },
+  1685→    curiosidades:[
+  1686→      'Alemania es la 3ra economía del mundo y la mayor de Europa.',
+  1687→      'Tiene 4 títulos mundiales, mismo número de años que es la primera economía europea.',
+  1688→      'El "Mittelstand" alemán (PYMEs industriales) es el motor económico más sólido del mundo.',
+  1689→      'Wirtz y Musiala tienen menos de 23 años y suman más de €250M en valor de mercado.',
+  1690→      'Alemania fue sede del Mundial 1974 y 2006, dos de los mejor organizados de la historia.',
+  1691→      'La deuda pública alemana (64% PIB) es la más baja entre las potencias europeas clasificadas.',
+  1692→    ]
+  1693→  },
+  1694→  {
+  1695→    id:'por', flag:'🇵🇹', name:'Portugal', grupo:'K',
+  1696→    fifa:6, elo:2005, coach:'Roberto Martínez', system:'4-3-3',
+  1697→    captain:'Cristiano Ronaldo', valor:'€850M', edadProm:28.1,
+  1698→    mundiales:9, mejor:'3er puesto (1966)', titulos:0, golesXp:1.8,
+  1699→    v:10, e:3, d:3, probClasif:84, probCampeon:8,
+  1700→    jugadorMasValioso:'Rafael Leão (€90M)',
+  1701→    golesAnotados:2.0, golesRecibidos:0.9,
+  1702→    jugadores:[
+  1703→      {pos:'GK',name:'D. Costa',club:'Al-Qadsiah',val:'€3M'},
+  1704→      {pos:'DEF',name:'R. Cancelo',club:'Barcelona',val:'€25M'},
+  1705→      {pos:'MED',name:'B. Fernandes',club:'Man United',val:'€60M'},
+  1706→      {pos:'MED',name:'Vitinha',club:'PSG',val:'€60M'},
+  1707→      {pos:'DEL',name:'C. Ronaldo',club:'Al-Nassr',val:'€15M'},
+  1708→      {pos:'DEL',name:'R. Leão',club:'AC Milan',val:'€90M'},
+  1709→    ],
+  1710→    tactico:{
+  1711→      esquema:'4-3-3',
+  1712→      posiciones:[
+  1713→        {x:50,y:88,name:'D.Costa',gk:true},
+  1714→        {x:12,y:68,name:'Cancelo'},{x:35,y:68,name:'Pepe'},{x:65,y:68,name:'Dias'},{x:88,y:68,name:'Guerreiro'},
+  1715→        {x:22,y:46,name:'Vitinha'},{x:50,y:42,name:'Palhinha'},{x:78,y:46,name:'B.Fernandes'},
+  1716→        {x:18,y:16,name:'Leão'},{x:50,y:10,name:'Ronaldo'},{x:82,y:16,name:'Gonçalves'},
+  1717→      ]
+  1718→    },
+  1719→    econ:{
+  1720→      poblacion:'10M', pib:'$280B', pibPerCapita:'$28.000',
+  1721→      reservas:'$36B', inflacion:'2.4%', deudaPib:'99%',
+  1722→      tipoCambio:'1 USD = 0.92 EUR', riesgoPais:'70 pb',
+  1723→      exportPrinc:'Turismo, corcho, vino', importPrinc:'Petróleo, gas, maquinaria',
+  1724→    },
+  1725→    metricas:{
+  1726→      pibXjugador:'$10.8B', pibXgol:'$2.3B',
+  1727→      valorPlantelPib:'0.30%', reservasXjugador:'$1.38B', rankEco:53, rankFifa:6, diffRank:47,
+  1728→    },
+  1729→    curiosidades:[
+  1730→      'Cristiano Ronaldo es el máximo goleador de la historia del fútbol masculino con +900 goles.',
+  1731→      'Portugal produce el 50% del corcho mundial, el mayor productor absoluto.',
+  1732→      'El plantel portugués tiene un valor de mercado equivalente al 0.3% de su PIB, récord relativo.',
+  1733→      'Portugal fue el primer europeo en clasificar para el Mundial 2026.',
+  1734→      'El vino de Oporto y el corcho son las exportaciones más reconocidas del país.',
+  1735→      'Ronaldo y Messi disputarán su último Mundial juntos, el evento deportivo más visto de la historia.',
+  1736→    ]
+  1737→  },
+  1738→  {
+  1739→    id:'ned', flag:'🇳🇱', name:'Países Bajos', grupo:'F',
+  1740→    fifa:7, elo:1995, coach:'Ronald Koeman', system:'4-3-3',
+  1741→    captain:'Virgil van Dijk', valor:'€820M', edadProm:27.5,
+  1742→    mundiales:11, mejor:'Finalista (3 veces)', titulos:0, golesXp:1.7,
+  1743→    v:9, e:4, d:3, probClasif:82, probCampeon:7,
+  1744→    jugadorMasValioso:'Cody Gakpo (€80M)',
+  1745→    golesAnotados:1.8, golesRecibidos:0.9,
+  1746→    jugadores:[
+  1747→      {pos:'GK',name:'B. Flekken',club:'Brentford',val:'€12M'},
+  1748→      {pos:'DEF',name:'V. van Dijk',club:'Liverpool',val:'€40M'},
+  1749→      {pos:'MED',name:'F. de Jong',club:'Barcelona',val:'€70M'},
+  1750→      {pos:'MED',name:'T. Reijnders',club:'AC Milan',val:'€45M'},
+  1751→      {pos:'DEL',name:'C. Gakpo',club:'Liverpool',val:'€80M'},
+  1752→      {pos:'DEL',name:'D. Dumfries',club:'Inter Milan',val:'€35M'},
+  1753→    ],
+  1754→    tactico:{
+  1755→      esquema:'4-3-3',
+  1756→      posiciones:[
+  1757→        {x:50,y:88,name:'Flekken',gk:true},
+  1758→        {x:12,y:68,name:'Dumfries'},{x:35,y:68,name:'De Vrij'},{x:65,y:68,name:'Van Dijk'},{x:88,y:68,name:'Blind'},
+  1759→        {x:22,y:46,name:'F.de Jong'},{x:50,y:42,name:'Reijnders'},{x:78,y:46,name:'Schouten'},
+  1760→        {x:18,y:16,name:'Malen'},{x:50,y:10,name:'Gakpo'},{x:82,y:16,name:'Bergwijn'},
+  1761→      ]
+  1762→    },
+  1763→    econ:{
+  1764→      poblacion:'17.9M', pib:'$1.1T', pibPerCapita:'$62.000',
+  1765→      reservas:'$72B', inflacion:'3.1%', deudaPib:'50%',
+  1766→      tipoCambio:'1 USD = 0.92 EUR', riesgoPais:'25 pb',
+  1767→      exportPrinc:'Maquinaria, química, alimentos', importPrinc:'Petróleo, tecnología',
+  1768→    },
+  1769→    metricas:{
+  1770→      pibXjugador:'$42.3B', pibXgol:'$3.8B',
+  1771→      valorPlantelPib:'0.07%', reservasXjugador:'$2.77B', rankEco:18, rankFifa:7, diffRank:11,
+  1772→    },
+  1773→    curiosidades:[
+  1774→      'Los Países Bajos han llegado 3 veces a la final del Mundial sin ganarla jamás.',
+  1775→      'El "Total Football" de Cruyff (1974) cambió para siempre la táctica mundial.',
+  1776→      'El PIB per cápita holandés (€62k) es el más alto entre los clasificados europeos.',
+  1777→      'El puerto de Róterdam es el más grande de Europa y hub logístico global.',
+  1778→      'La deuda pública holandesa (50% PIB) es la más baja entre los clasificados con gran PIB.',
+  1779→      'Los Países Bajos tienen el mayor número de bicicletas per cápita del planeta.',
+  1780→    ]
+  1781→  },
+  1782→  {
+  1783→    id:'uru', flag:'🇺🇾', name:'Uruguay', grupo:'H',
+  1784→    fifa:16, elo:1930, coach:'Marcelo Bielsa', system:'4-4-2',
+  1785→    captain:'Diego Godín', valor:'€420M', edadProm:28.8,
+  1786→    mundiales:14, mejor:'Campeón', titulos:2, golesXp:1.4,
+  1787→    v:8, e:4, d:4, probClasif:72, probCampeon:3,
+  1788→    jugadorMasValioso:'Federico Valverde (€100M)',
+  1789→    golesAnotados:1.4, golesRecibidos:1.0,
+  1790→    jugadores:[
+  1791→      {pos:'GK',name:'S. Rochet',club:'Inter Milan',val:'€12M'},
+  1792→      {pos:'DEF',name:'J. Giménez',club:'Atlético Madrid',val:'€50M'},
+  1793→      {pos:'MED',name:'F. Valverde',club:'Real Madrid',val:'€100M'},
+  1794→      {pos:'MED',name:'R. Bentancur',club:'Tottenham',val:'€40M'},
+  1795→      {pos:'DEL',name:'D. Núñez',club:'Liverpool',val:'€80M'},
+  1796→      {pos:'DEL',name:'M. Araújo',club:'Barcelona',val:'€50M'},
+  1797→    ],
+  1798→    tactico:{
+  1799→      esquema:'4-4-2',
+  1800→      posiciones:[
+  1801→        {x:50,y:88,name:'Rochet',gk:true},
+  1802→        {x:12,y:68,name:'Nández'},{x:35,y:68,name:'Giménez'},{x:65,y:68,name:'Godín'},{x:88,y:68,name:'Viña'},
+  1803→        {x:18,y:46,name:'Valverde'},{x:38,y:46,name:'Bentancur'},{x:62,y:46,name:'Ugarte'},{x:82,y:46,name:'Pellistri'},
+  1804→        {x:32,y:14,name:'D.Núñez'},{x:68,y:14,name:'Araújo'},
+  1805→      ]
+  1806→    },
+  1807→    econ:{
+  1808→      poblacion:'3.5M', pib:'$74B', pibPerCapita:'$21.000',
+  1809→      reservas:'$16B', inflacion:'5.1%', deudaPib:'60%',
+  1810→      tipoCambio:'1 USD = 39 UYU', riesgoPais:'100 pb',
+  1811→      exportPrinc:'Soja, carne, celulosa', importPrinc:'Petróleo, maquinaria',
+  1812→    },
+  1813→    metricas:{
+  1814→      pibXjugador:'$2.85B', pibXgol:'$0.9B',
+  1815→      valorPlantelPib:'0.57%', reservasXjugador:'$615M', rankEco:77, rankFifa:16, diffRank:61,
+  1816→    },
+  1817→    curiosidades:[
+  1818→      'Uruguay ganó el primer Mundial de la historia en 1930, siendo el país más pequeño en lograrlo.',
+  1819→      'Uruguay tiene 2 Mundiales con solo 3.5 millones de habitantes: récord per cápita.',
+  1820→      'El PIB per cápita uruguayo es el más alto de Sudamérica después de Chile.',
+  1821→      'Darwin Núñez fue el 2do fichaje más caro del Liverpool en su historia.',
+  1822→      'Uruguay fue el primer país del mundo en legalizar el cannabis con regulación estatal.',
+  1823→      'El plantel uruguayo tiene el mayor valor relativo al PIB nacional entre los sudamericanos.',
+  1824→    ]
+  1825→  },
+  1826→  {
+  1827→    id:'mex', flag:'🇲🇽', name:'México', grupo:'A',
+  1828→    fifa:14, elo:1910, coach:'Javier Aguirre', system:'4-3-3',
+  1829→    captain:'Hirving Lozano', valor:'€310M', edadProm:27.0,
+  1830→    mundiales:17, mejor:'Cuartos de final', titulos:0, golesXp:1.3,
+  1831→    v:7, e:5, d:4, probClasif:68, probCampeon:2,
+  1832→    jugadorMasValioso:'Hirving Lozano (€30M)',
+  1833→    golesAnotados:1.3, golesRecibidos:1.1,
+  1834→    jugadores:[
+  1835→      {pos:'GK',name:'G. Ochoa',club:'América',val:'€1M'},
+  1836→      {pos:'DEF',name:'C. Salcedo',club:'Cruz Azul',val:'€4M'},
+  1837→      {pos:'MED',name:'E. Herrera',club:'Atlas',val:'€8M'},
+  1838→      {pos:'MED',name:'C. Canales',club:'Rayados',val:'€6M'},
+  1839→      {pos:'DEL',name:'H. Lozano',club:'PSV',val:'€30M'},
+  1840→      {pos:'DEL',name:'R. Jiménez',club:'Fulham',val:'€10M'},
+  1841→    ],
+  1842→    tactico:{
+  1843→      esquema:'4-3-3',
+  1844→      posiciones:[
+  1845→        {x:50,y:88,name:'Ochoa',gk:true},
+  1846→        {x:12,y:68,name:'Sanchez'},{x:35,y:68,name:'Salcedo'},{x:65,y:68,name:'Moreno'},{x:88,y:68,name:'Gallardo'},
+  1847→        {x:22,y:46,name:'Herrera'},{x:50,y:42,name:'Canales'},{x:78,y:46,name:'Gutiérrez'},
+  1848→        {x:18,y:16,name:'Lozano'},{x:50,y:10,name:'R.Jiménez'},{x:82,y:16,name:'Vega'},
+  1849→      ]
+  1850→    },
+  1851→    econ:{
+  1852→      poblacion:'130M', pib:'$1.3T', pibPerCapita:'$10.000',
+  1853→      reservas:'$220B', inflacion:'4.4%', deudaPib:'50%',
+  1854→      tipoCambio:'1 USD = 17.5 MXN', riesgoPais:'160 pb',
+  1855→      exportPrinc:'Petróleo, autos, electrónica', importPrinc:'Maquinaria, químicos',
+  1856→    },
+  1857→    metricas:{
+  1858→      pibXjugador:'$50B', pibXgol:'$4.3B',
+  1859→      valorPlantelPib:'0.02%', reservasXjugador:'$8.5B', rankEco:12, rankFifa:14, diffRank:2,
+  1860→    },
+  1861→    curiosidades:[
+  1862→      'México será sede del Mundial 2026, la primera vez que co-organiza con 2 países.',
+  1863→      'Es el único país no europeo o sudamericano en clasificar a 17 Mundiales.',
+  1864→      'La "Quinta del 86" (Sánchez, Hugo Sánchez) aún es referente del fútbol mexicano.',
+  1865→      'México ha llegado a cuartos de final en 6 ocasiones sin pasar nunca de esa ronda.',
+  1866→      'El sector automotriz de México exporta más autos que Alemania a EE.UU.',
+  1867→      'México tiene las reservas internacionales más altas de América Latina después de Brasil.',
+  1868→    ]
+  1869→  },
+  1870→  {
+  1871→    id:'usa', flag:'🇺🇸', name:'Estados Unidos', grupo:'D',
+  1872→    fifa:11, elo:1920, coach:'Gregg Berhalter', system:'4-3-3',
+  1873→    captain:'Christian Pulisic', valor:'€420M', edadProm:25.3,
+  1874→    mundiales:11, mejor:'3er puesto (1930)', titulos:0, golesXp:1.3,
+  1875→    v:8, e:4, d:4, probClasif:74, probCampeon:4,
+  1876→    jugadorMasValioso:'Christian Pulisic (€45M)',
+  1877→    golesAnotados:1.4, golesRecibidos:1.0,
+  1878→    jugadores:[
+  1879→      {pos:'GK',name:'M. Turner',club:'Arsenal',val:'€12M'},
+  1880→      {pos:'DEF',name:'S. McKennie',club:'Juventus',val:'€20M'},
+  1881→      {pos:'MED',name:'T. Adams',club:'Southampton',val:'€18M'},
+  1882→      {pos:'MED',name:'Y. Musah',club:'AC Milan',val:'€30M'},
+  1883→      {pos:'DEL',name:'C. Pulisic',club:'AC Milan',val:'€45M'},
+  1884→      {pos:'DEL',name:'F. Weah',club:'Juventus',val:'€25M'},
+  1885→    ],
+  1886→    tactico:{
+  1887→      esquema:'4-3-3',
+  1888→      posiciones:[
+  1889→        {x:50,y:88,name:'Turner',gk:true},
+  1890→        {x:12,y:68,name:'Dest'},{x:35,y:68,name:'Richards'},{x:65,y:68,name:'Ream'},{x:88,y:68,name:'Robinson'},
+  1891→        {x:22,y:46,name:'Adams'},{x:50,y:42,name:'McKennie'},{x:78,y:46,name:'Musah'},
+  1892→        {x:18,y:16,name:'Weah'},{x:50,y:10,name:'Pulisic'},{x:82,y:16,name:'Reyna'},
+  1893→      ]
+  1894→    },
+  1895→    econ:{
+  1896→      poblacion:'334M', pib:'$27T', pibPerCapita:'$80.000',
+  1897→      reservas:'$760B', inflacion:'3.4%', deudaPib:'123%',
+  1898→      tipoCambio:'—', riesgoPais:'0 pb (referencia)',
+  1899→      exportPrinc:'Tecnología, servicios, petróleo', importPrinc:'Electrónica, autos',
+  1900→    },
+  1901→    metricas:{
+  1902→      pibXjugador:'$1.04T', pibXgol:'$45B',
+  1903→      valorPlantelPib:'0.002%', reservasXjugador:'$29.2B', rankEco:1, rankFifa:11, diffRank:10,
+  1904→    },
+  1905→    curiosidades:[
+  1906→      'EE.UU. es la mayor economía del mundo con un PIB de $27 billones.',
+  1907→      'Co-organiza el Mundial 2026 junto a México y Canadá.',
+  1908→      'El fútbol es el 3er deporte más practicado pero solo el 6to más visto en EE.UU.',
+  1909→      'Pulisic fue el primer americano en ganar la Champions League (Chelsea 2021).',
+  1910→      'Las reservas de EE.UU. ($760B) son las más altas de todos los países clasificados.',
+  1911→      'La MLS ha triplicado su audiencia desde que Messi fichó por el Inter Miami.',
+  1912→    ]
+  1913→  },
+  1914→  {
+  1915→    id:'jpn', flag:'🇯🇵', name:'Japón', grupo:'F',
+  1916→    fifa:17, elo:1895, coach:'Hajime Moriyasu', system:'4-2-3-1',
+  1917→    captain:'Maya Yoshida', valor:'€320M', edadProm:26.2,
+  1918→    mundiales:8, mejor:'Octavos de final', titulos:0, golesXp:1.5,
+  1919→    v:8, e:3, d:5, probClasif:66, probCampeon:2,
+  1920→    jugadorMasValioso:'Takefusa Kubo (€40M)',
+  1921→    golesAnotados:1.5, golesRecibidos:1.1,
+  1922→    jugadores:[
+  1923→      {pos:'GK',name:'S. Gonda',club:'Sint-Truiden',val:'€2M'},
+  1924→      {pos:'DEF',name:'M. Yoshida',club:'Shabab Al-Ahli',val:'€1M'},
+  1925→      {pos:'MED',name:'W. Endo',club:'Liverpool',val:'€20M'},
+  1926→      {pos:'MED',name:'T. Kubo',club:'Real Sociedad',val:'€40M'},
+  1927→      {pos:'DEL',name:'A. Mitoma',club:'Brighton',val:'€45M'},
+  1928→      {pos:'DEL',name:'K. Ueda',club:'Feyenoord',val:'€25M'},
+  1929→    ],
+  1930→    tactico:{
+  1931→      esquema:'4-2-3-1',
+  1932→      posiciones:[
+  1933→        {x:50,y:88,name:'Gonda',gk:true},
+  1934→        {x:12,y:68,name:'Sugawara'},{x:35,y:68,name:'Itakura'},{x:65,y:68,name:'Yoshida'},{x:88,y:68,name:'Nagatomo'},
+  1935→        {x:35,y:50,name:'Endo'},{x:65,y:50,name:'Tanaka'},
+  1936→        {x:18,y:28,name:'Mitoma'},{x:50,y:28,name:'Kubo'},{x:82,y:28,name:'Doan'},
+  1937→        {x:50,y:12,name:'Ueda'},
+  1938→      ]
+  1939→    },
+  1940→    econ:{
+  1941→      poblacion:'124M', pib:'$4.2T', pibPerCapita:'$34.000',
+  1942→      reservas:'$1.2T', inflacion:'2.8%', deudaPib:'254%',
+  1943→      tipoCambio:'1 USD = 150 JPY', riesgoPais:'15 pb',
+  1944→      exportPrinc:'Autos, electrónica, maquinaria', importPrinc:'Energía, alimentos',
+  1945→    },
+  1946→    metricas:{
+  1947→      pibXjugador:'$161B', pibXgol:'$7.5B',
+  1948→      valorPlantelPib:'0.008%', reservasXjugador:'$46B', rankEco:4, rankFifa:17, diffRank:13,
+  1949→    },
+  1950→    curiosidades:[
+  1951→      'Japón tiene las mayores reservas internacionales del mundo ($1.2 billones).',
+  1952→      'La deuda pública japonesa (254% PIB) es la más alta de todos los clasificados.',
+  1953→      'En Qatar 2022, Japón eliminó a Alemania y España en fase de grupos.',
+  1954→      'La esperanza de vida en Japón (84 años) es la más alta entre todos los países clasificados.',
+  1955→      'El "Blue Samurai" es la única selección asiática que ha derrotado a 4 campeones mundiales.',
+  1956→      'Sony, Toyota y Nintendo hacen de Japón la potencia cultural y tecnológica de Asia.',
+  1957→    ]
+  1958→  },
+  1959→  {
+  1960→    id:'col', flag:'🇨🇴', name:'Colombia', grupo:'K',
+  1961→    fifa:9, elo:1960, coach:'Néstor Lorenzo', system:'4-3-3',
+  1962→    captain:'Radamel Falcao', valor:'€520M', edadProm:26.8,
+  1963→    mundiales:7, mejor:'Cuartos de final', titulos:0, golesXp:1.6,
+  1964→    v:9, e:3, d:4, probClasif:76, probCampeon:5,
+  1965→    jugadorMasValioso:'Luis Díaz (€70M)',
+  1966→    golesAnotados:1.7, golesRecibidos:0.9,
+  1967→    jugadores:[
+  1968→      {pos:'GK',name:'D. Ospina',club:'Al-Qadsiah',val:'€3M'},
+  1969→      {pos:'DEF',name:'D. Sánchez',club:'Juventus',val:'€20M'},
+  1970→      {pos:'MED',name:'J. Lerma',club:'Crystal Palace',val:'€20M'},
+  1971→      {pos:'MED',name:'J. Cuadrado',club:'Inter',val:'€5M'},
+  1972→      {pos:'DEL',name:'L. Díaz',club:'Liverpool',val:'€70M'},
+  1973→      {pos:'DEL',name:'R. Falcao',club:'Rayo Vallecano',val:'€1M'},
+  1974→    ],
+  1975→    tactico:{
+  1976→      esquema:'4-3-3',
+  1977→      posiciones:[
+  1978→        {x:50,y:88,name:'Ospina',gk:true},
+  1979→        {x:12,y:68,name:'Mojica'},{x:35,y:68,name:'Mina'},{x:65,y:68,name:'D.Sánchez'},{x:88,y:68,name:'Muñoz'},
+  1980→        {x:22,y:46,name:'Lerma'},{x:50,y:42,name:'Uribe'},{x:78,y:46,name:'Cuadrado'},
+  1981→        {x:18,y:16,name:'L.Díaz'},{x:50,y:10,name:'Falcao'},{x:82,y:16,name:'Carrascal'},
+  1982→      ]
+  1983→    },
+  1984→    econ:{
+  1985→      poblacion:'52M', pib:'$343B', pibPerCapita:'$6.600',
+  1986→      reservas:'$59B', inflacion:'9.3%', deudaPib:'56%',
+  1987→      tipoCambio:'1 USD = 3.900 COP', riesgoPais:'220 pb',
+  1988→      exportPrinc:'Petróleo, café, carbón', importPrinc:'Maquinaria, químicos',
+  1989→    },
+  1990→    metricas:{
+  1991→      pibXjugador:'$13.2B', pibXgol:'$2.8B',
+  1992→      valorPlantelPib:'0.15%', reservasXjugador:'$2.27B', rankEco:43, rankFifa:9, diffRank:34,
+  1993→    },
+  1994→    curiosidades:[
+  1995→      'Colombia produce el 15% del café de calidad mundial y es el 3ro mayor exportador.',
+  1996→      'Luis Díaz nació en La Guajira, la región más remota y con más pobreza de Colombia.',
+  1997→      'Colombia fue finalista de la Copa América 2024, su mejor resultado en décadas.',
+  1998→      'El PIB colombiano ha crecido más que el promedio latinoamericano en los últimos 10 años.',
+  1999→      'Falcao fue el máximo goleador en la historia de clasificaciones sudamericanas.',
+  2000→      'Bogotá es la capital más alta del mundo entre los países clasificados (2.640 msnm).',
+
+[showing lines 1-2000 of 2658; use offset=2001 with limit to continue reading]

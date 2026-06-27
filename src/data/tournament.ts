@@ -1,0 +1,172 @@
+// Tournament schedule data for Mundial 2026.
+// 12 groups (A-L), 104 matches total.
+// Extracted verbatim from the original game HTML.
+
+export type GroupMatch = [date: string, team1: string, team2: string];
+export type GroupSchedule = Record<string, GroupMatch[]>;
+
+export const GROUPS: Record<string, string[]> = {
+  A: ['🇲🇽 México', '🇿🇦 Sudáfrica', '🇰🇷 Corea del Sur', '🇨🇿 Chequia'],
+  B: ['🇨🇦 Canadá', '🇨🇭 Suiza', '🇶🇦 Qatar', '🇧🇦 Bosnia'],
+  C: ['🇧🇷 Brasil', '🇲🇦 Marruecos', '🇭🇹 Haití', '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia'],
+  D: ['🇺🇸 Estados Unidos', '🇵🇾 Paraguay', '🇦🇺 Australia', '🇹🇷 Turquía'],
+  E: ['🇩🇪 Alemania', '🇨🇼 Curazao', '🇨🇮 Costa de Marfil', '🇪🇨 Ecuador'],
+  F: ['🇳🇱 Países Bajos', '🇯🇵 Japón', '🇹🇳 Túnez', '🇸🇪 Suecia'],
+  G: ['🇧🇪 Bélgica', '🇪🇬 Egipto', '🇮🇷 Irán', '🇳🇿 Nueva Zelanda'],
+  H: ['🇪🇸 España', '🇨🇻 Cabo Verde', '🇸🇦 Arabia Saudita', '🇺🇾 Uruguay'],
+  I: ['🇫🇷 Francia', '🇸🇳 Senegal', '🇳🇴 Noruega', '🇮🇶 Iraq'],
+  J: ['🇦🇷 Argentina', '🇩🇿 Argelia', '🇦🇹 Austria', '🇯🇴 Jordania'],
+  K: ['🇵🇹 Portugal', '🇨🇴 Colombia', '🇺🇿 Uzbekistán', '🇨🇩 DR Congo'],
+  L: ['🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra', '🇭🇷 Croacia', '🇬🇭 Ghana', '🇵🇦 Panamá'],
+};
+
+export const GM: GroupSchedule = {
+  A: [
+    ['11 Jun', '🇲🇽 México', '🇿🇦 Sudáfrica'],
+    ['11 Jun', '🇰🇷 Corea del Sur', '🇨🇿 Chequia'],
+    ['18 Jun', '🇨🇿 Chequia', '🇿🇦 Sudáfrica'],
+    ['18 Jun', '🇲🇽 México', '🇰🇷 Corea del Sur'],
+    ['24 Jun', '🇨🇿 Chequia', '🇲🇽 México'],
+    ['24 Jun', '🇿🇦 Sudáfrica', '🇰🇷 Corea del Sur'],
+  ],
+  B: [
+    ['12 Jun', '🇨🇦 Canadá', '🇧🇦 Bosnia'],
+    ['13 Jun', '🇶🇦 Qatar', '🇨🇭 Suiza'],
+    ['18 Jun', '🇨🇭 Suiza', '🇧🇦 Bosnia'],
+    ['18 Jun', '🇨🇦 Canadá', '🇶🇦 Qatar'],
+    ['24 Jun', '🇨🇭 Suiza', '🇨🇦 Canadá'],
+    ['24 Jun', '🇧🇦 Bosnia', '🇶🇦 Qatar'],
+  ],
+  C: [
+    ['13 Jun', '🇭🇹 Haití', '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia'],
+    ['13 Jun', '🇧🇷 Brasil', '🇲🇦 Marruecos'],
+    ['19 Jun', '🇧🇷 Brasil', '🇭🇹 Haití'],
+    ['19 Jun', '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia', '🇲🇦 Marruecos'],
+    ['24 Jun', '🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia', '🇧🇷 Brasil'],
+    ['24 Jun', '🇲🇦 Marruecos', '🇭🇹 Haití'],
+  ],
+  D: [
+    ['12 Jun', '🇺🇸 Estados Unidos', '🇵🇾 Paraguay'],
+    ['14 Jun', '🇦🇺 Australia', '🇹🇷 Turquía'],
+    ['19 Jun', '🇹🇷 Turquía', '🇵🇾 Paraguay'],
+    ['19 Jun', '🇺🇸 Estados Unidos', '🇦🇺 Australia'],
+    ['25 Jun', '🇹🇷 Turquía', '🇺🇸 Estados Unidos'],
+    ['25 Jun', '🇵🇾 Paraguay', '🇦🇺 Australia'],
+  ],
+  E: [
+    ['14 Jun', '🇨🇮 Costa de Marfil', '🇪🇨 Ecuador'],
+    ['14 Jun', '🇩🇪 Alemania', '🇨🇼 Curazao'],
+    ['20 Jun', '🇩🇪 Alemania', '🇨🇮 Costa de Marfil'],
+    ['20 Jun', '🇪🇨 Ecuador', '🇨🇼 Curazao'],
+    ['25 Jun', '🇨🇼 Curazao', '🇨🇮 Costa de Marfil'],
+    ['25 Jun', '🇪🇨 Ecuador', '🇩🇪 Alemania'],
+  ],
+  F: [
+    ['14 Jun', '🇳🇱 Países Bajos', '🇯🇵 Japón'],
+    ['14 Jun', '🇸🇪 Suecia', '🇹🇳 Túnez'],
+    ['20 Jun', '🇳🇱 Países Bajos', '🇸🇪 Suecia'],
+    ['21 Jun', '🇹🇳 Túnez', '🇯🇵 Japón'],
+    ['25 Jun', '🇯🇵 Japón', '🇸🇪 Suecia'],
+    ['25 Jun', '🇹🇳 Túnez', '🇳🇱 Países Bajos'],
+  ],
+  G: [
+    ['15 Jun', '🇮🇷 Irán', '🇳🇿 Nueva Zelanda'],
+    ['15 Jun', '🇧🇪 Bélgica', '🇪🇬 Egipto'],
+    ['21 Jun', '🇧🇪 Bélgica', '🇮🇷 Irán'],
+    ['21 Jun', '🇳🇿 Nueva Zelanda', '🇪🇬 Egipto'],
+    ['26 Jun', '🇪🇬 Egipto', '🇮🇷 Irán'],
+    ['26 Jun', '🇳🇿 Nueva Zelanda', '🇧🇪 Bélgica'],
+  ],
+  H: [
+    ['15 Jun', '🇸🇦 Arabia Saudita', '🇺🇾 Uruguay'],
+    ['15 Jun', '🇪🇸 España', '🇨🇻 Cabo Verde'],
+    ['21 Jun', '🇺🇾 Uruguay', '🇨🇻 Cabo Verde'],
+    ['21 Jun', '🇪🇸 España', '🇸🇦 Arabia Saudita'],
+    ['26 Jun', '🇨🇻 Cabo Verde', '🇸🇦 Arabia Saudita'],
+    ['26 Jun', '🇺🇾 Uruguay', '🇪🇸 España'],
+  ],
+  I: [
+    ['16 Jun', '🇫🇷 Francia', '🇸🇳 Senegal'],
+    ['16 Jun', '🇮🇶 Iraq', '🇳🇴 Noruega'],
+    ['22 Jun', '🇳🇴 Noruega', '🇸🇳 Senegal'],
+    ['22 Jun', '🇫🇷 Francia', '🇮🇶 Iraq'],
+    ['26 Jun', '🇳🇴 Noruega', '🇫🇷 Francia'],
+    ['26 Jun', '🇸🇳 Senegal', '🇮🇶 Iraq'],
+  ],
+  J: [
+    ['16 Jun', '🇦🇷 Argentina', '🇩🇿 Argelia'],
+    ['17 Jun', '🇦🇹 Austria', '🇯🇴 Jordania'],
+    ['22 Jun', '🇦🇷 Argentina', '🇦🇹 Austria'],
+    ['22 Jun', '🇯🇴 Jordania', '🇩🇿 Argelia'],
+    ['27 Jun', '🇩🇿 Argelia', '🇦🇹 Austria'],
+    ['27 Jun', '🇯🇴 Jordania', '🇦🇷 Argentina'],
+  ],
+  K: [
+    ['17 Jun', '🇵🇹 Portugal', '🇨🇩 DR Congo'],
+    ['17 Jun', '🇺🇿 Uzbekistán', '🇨🇴 Colombia'],
+    ['23 Jun', '🇵🇹 Portugal', '🇺🇿 Uzbekistán'],
+    ['23 Jun', '🇨🇴 Colombia', '🇨🇩 DR Congo'],
+    ['27 Jun', '🇨🇴 Colombia', '🇵🇹 Portugal'],
+    ['27 Jun', '🇨🇩 DR Congo', '🇺🇿 Uzbekistán'],
+  ],
+  L: [
+    ['17 Jun', '🇬🇭 Ghana', '🇵🇦 Panamá'],
+    ['17 Jun', '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra', '🇭🇷 Croacia'],
+    ['23 Jun', '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra', '🇬🇭 Ghana'],
+    ['23 Jun', '🇵🇦 Panamá', '🇭🇷 Croacia'],
+    ['27 Jun', '🇵🇦 Panamá', '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra'],
+    ['27 Jun', '🇭🇷 Croacia', '🇬🇭 Ghana'],
+  ],
+};
+
+export type ElimRound = {
+  id: string;
+  name: string;
+  dates: string;
+  count: number;
+};
+
+export const EROUNDS: ElimRound[] = [
+  { id: 'r32', name: '32avos de final', dates: '28 Jun – 3 Jul', count: 16 },
+  { id: 'r16', name: 'Octavos de final', dates: '6 – 9 Jul', count: 8 },
+  { id: 'qf', name: 'Cuartos de final', dates: '11 – 12 Jul', count: 4 },
+  { id: 'sf', name: 'Semifinales', dates: '14 – 15 Jul', count: 2 },
+  { id: 'tp', name: '3er puesto', dates: '18 Jul', count: 1 },
+  { id: 'fin', name: 'Gran Final 🏆', dates: '19 Jul · MetLife NJ', count: 1 },
+];
+
+export const TOURNAMENT_INFO = {
+  name: 'Super Mundial 2026',
+  subtitle: 'El Emperador',
+  datesLabel: '11 Jun – 19 Jul',
+  totalMatches: 104,
+  totalGroups: 12,
+};
+
+/**
+ * Build the initial set of empty matches for a fresh tournament.
+ * Used when resetting the game or initializing Firestore.
+ */
+export function buildInitialMatches() {
+  const gM: Record<string, { t1: string; t2: string; date: string; g1: ''; g2: '' }> = {};
+  const eM: Record<string, { t1: string; t2: string; date: string; g1: ''; g2: ''; round: string }> = {};
+
+  Object.keys(GM).forEach((g) =>
+    GM[g].forEach((m, i) => {
+      gM[`g_${g}_${i}`] = { t1: m[1], t2: m[2], date: m[0], g1: '', g2: '' };
+    })
+  );
+  EROUNDS.forEach((r) => {
+    for (let i = 0; i < r.count; i++) {
+      eM[`e_${r.id}_${i}`] = {
+        t1: 'Por definir',
+        t2: 'Por definir',
+        date: r.dates,
+        g1: '',
+        g2: '',
+        round: r.id,
+      };
+    }
+  });
+  return { gM, eM };
+}

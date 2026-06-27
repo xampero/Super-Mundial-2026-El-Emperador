@@ -1,0 +1,402 @@
+     1→<!DOCTYPE html>
+     2→<html lang="es">
+     3→<head>
+     4→<meta charset="UTF-8">
+     5→<meta name="viewport" content="width=device-width, initial-scale=1.0">
+     6→<title>⚽ Super Mundial 2026 - El Emperador</title>
+     7→<link rel="preconnect" href="https://fonts.googleapis.com">
+     8→<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+     9→<style>
+    10→*{box-sizing:border-box;margin:0;padding:0}
+    11→:root{
+    12→  --dark:#04080e;--dark2:#080f1c;--card:rgba(10,18,35,.9);
+    13→  --border:rgba(0,220,255,.13);--gold:#f5c842;--gold2:#ffe98a;
+    14→  --neon:#00dcff;--purple:#7c5cff;--green:#00ff9d;--red:#ff4f6a;
+    15→  --text:#eef4ff;--muted:#6a8aad;--silver:#9ab0c8;--bronze:#c47a3a;
+    16→}
+    17→html{scroll-behavior:smooth}
+    18→body{font-family:'DM Sans',sans-serif;background:var(--dark);color:var(--text);font-size:14px;min-height:100vh;overflow-x:hidden;}
+    19→body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+    20→  background:radial-gradient(ellipse 80% 60% at 10% 5%,rgba(0,220,255,.07) 0%,transparent 60%),
+    21→  radial-gradient(ellipse 60% 50% at 90% 10%,rgba(124,92,255,.09) 0%,transparent 55%),
+    22→  radial-gradient(ellipse 50% 40% at 50% 100%,rgba(245,200,66,.04) 0%,transparent 50%);}
+    23→
+    24→/* SYNC BANNER */
+    25→.sync-bar{display:flex;align-items:center;gap:8px;padding:7px 18px;font-size:11px;font-weight:700;letter-spacing:.4px;transition:all .3s;}
+    26→.sync-bar.ok{background:rgba(0,255,157,.08);border-bottom:1px solid rgba(0,255,157,.2);color:var(--green);}
+    27→.sync-bar.loading{background:rgba(0,220,255,.06);border-bottom:1px solid rgba(0,220,255,.15);color:var(--neon);}
+    28→.sync-bar.err{background:rgba(255,79,106,.08);border-bottom:1px solid rgba(255,79,106,.2);color:var(--red);}
+    29→.sync-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+    30→.sync-bar.ok .sync-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+    31→.sync-bar.loading .sync-dot{background:var(--neon);animation:pulse .8s infinite;}
+    32→.sync-bar.err .sync-dot{background:var(--red);}
+    33→@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+    34→
+    35→/* NOMBRE MODAL */
+    36→.name-modal{display:none;position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.88);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:16px;}
+    37→.name-modal.open{display:flex;}
+    38→.name-box{background:#080f1c;border:1px solid var(--border);border-radius:20px;padding:28px 24px;max-width:360px;width:100%;text-align:center;}
+    39→.name-box h2{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:1.5px;color:var(--gold);margin-bottom:8px;}
+    40→.name-box p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5;}
+    41→.name-box input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:11px 14px;font-size:15px;font-family:'DM Sans',sans-serif;font-weight:700;text-align:center;margin-bottom:12px;}
+    42→.name-box input:focus{outline:none;border-color:rgba(0,220,255,.5);}
+    43→
+    44→/* HEADER */
+    45→.hdr{position:sticky;top:0;z-index:200;background:rgba(4,8,14,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;gap:14px;}
+    46→.hdr-logo{font-family:'Bebas Neue',cursive;font-size:28px;letter-spacing:2px;background:linear-gradient(90deg,var(--neon),#fff,var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    47→.hdr-sub{font-size:11px;color:var(--muted)}
+    48→.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+    49→.hdr-user{font-size:12px;font-weight:700;color:var(--neon);background:rgba(0,220,255,.1);border:1px solid rgba(0,220,255,.25);border-radius:20px;padding:5px 12px;cursor:pointer;}
+    50→.hdr-user:hover{background:rgba(0,220,255,.18);}
+    51→
+    52→/* TABS */
+    53→.tabs{position:sticky;top:57px;z-index:199;background:rgba(4,8,14,.9);backdrop-filter:blur(15px);border-bottom:1px solid var(--border);display:flex;gap:0;overflow-x:auto;}
+    54→.tabs::-webkit-scrollbar{height:0}
+    55→.tab{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:11px 15px;background:transparent;color:var(--muted);cursor:pointer;border:none;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;letter-spacing:.3px;}
+    56→.tab:hover{color:var(--text)}
+    57→.tab.on{color:var(--neon);border-bottom:2px solid var(--neon)}
+    58→.sec{display:none;padding:16px 18px;position:relative;z-index:1}
+    59→.sec.on{display:block}
+    60→
+    61→/* BUTTONS */
+    62→.btn{background:linear-gradient(135deg,var(--neon),var(--purple));border:none;border-radius:10px;color:#fff;padding:9px 16px;font-size:13px;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 4px 20px rgba(0,220,255,.25);transition:all .2s;}
+    63→.btn:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(0,220,255,.4)}
+    64→.btn-sm{border-radius:8px;font-size:11px;font-weight:700;padding:5px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;border:none;}
+    65→.btn-outline{background:rgba(0,220,255,.1);border:1px solid rgba(0,220,255,.35);color:var(--neon)}
+    66→.btn-outline:hover{background:rgba(0,220,255,.2)}
+    67→.btn-del{background:rgba(255,79,106,.1);border:1px solid rgba(255,79,106,.4);color:var(--red)}
+    68→.btn-del:hover{background:rgba(255,79,106,.2)}
+    69→.btn-gold{background:linear-gradient(135deg,#f5c842,#c9902a);border:none;border-radius:10px;color:#1a0e00;padding:9px 18px;font-size:13px;cursor:pointer;font-weight:700;font-family:'DM Sans',sans-serif;box-shadow:0 4px 20px rgba(245,200,66,.3);transition:all .2s;}
+    70→.btn-gold:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(245,200,66,.5)}
+    71→.btn-danger{background:rgba(255,79,106,.12);border:1px solid rgba(255,79,106,.4);border-radius:9px;color:var(--red);padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s;}
+    72→.btn-danger:hover{background:rgba(255,79,106,.22)}
+    73→
+    74→/* ADMIN BADGE */
+    75→.admin-badge{font-size:10px;font-weight:700;background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.35);color:var(--gold);border-radius:20px;padding:3px 10px;letter-spacing:.5px;}
+    76→
+    77→/* CARDS */
+    78→.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;}
+    79→.sec-title{font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:1.5px;color:var(--gold);margin-bottom:14px;}
+    80→
+    81→/* POZO */
+    82→.pozo-hero{background:linear-gradient(135deg,rgba(245,200,66,.12),rgba(124,92,255,.10));border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:20px;margin-bottom:16px;position:relative;overflow:hidden;}
+    83→.pozo-hero::before{content:'🏆';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:72px;opacity:.07;}
+    84→.pozo-title{font-family:'Bebas Neue',cursive;font-size:13px;letter-spacing:2px;color:var(--muted);margin-bottom:4px;}
+    85→.pozo-amount{font-family:'Bebas Neue',cursive;font-size:52px;letter-spacing:1px;background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;}
+    86→.prize-splits{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    87→.prize-split{background:rgba(0,0,0,.25);border-radius:12px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,.06);}
+    88→.prize-split.p1{border-color:rgba(245,200,66,.3)}.prize-split.p2{border-color:rgba(154,176,200,.2)}.prize-split.p3{border-color:rgba(196,122,58,.2)}
+    89→.split-medal{font-size:22px;margin-bottom:4px}.split-pct{font-family:'Bebas Neue',cursive;font-size:26px;color:var(--text)}
+    90→.split-amt{font-size:13px;font-weight:700;color:var(--gold);margin:2px 0}.split-lbl{font-size:10px;color:var(--muted)}
+    91→.pozo-config{display:flex;gap:8px;align-items:center;margin-top:12px}
+    92→.pozo-config input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 14px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:700;}
+    93→.pozo-config input::placeholder{color:var(--muted)}
+    94→.aporte-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+    95→.aporte-chip{font-size:11px;font-weight:700;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:5px 13px;color:var(--gold);cursor:pointer;transition:all .15s;}
+    96→.aporte-chip:hover{background:rgba(245,200,66,.22)}
+    97→
+    98→/* KPI */
+    99→.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px;}
+   100→.kpi{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 12px;position:relative;overflow:hidden;transition:transform .2s;}
+   101→.kpi:hover{transform:translateY(-2px)}
+   102→.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+   103→.kpi-neon::after{background:linear-gradient(90deg,var(--neon),var(--purple))}
+   104→.kpi-gold::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+   105→.kpi-green::after{background:linear-gradient(90deg,var(--green),#00b86c)}
+   106→.kpi-red::after{background:linear-gradient(90deg,var(--red),#ff8fa0)}
+   107→.kpi-purple::after{background:linear-gradient(90deg,var(--purple),#a080ff)}
+   108→.kpi-num{font-family:'Bebas Neue',cursive;font-size:34px;letter-spacing:.5px;line-height:1;margin-bottom:2px;}
+   109→.kpi-lbl{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+   110→.kpi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+   111→
+   112→/* PODIUM */
+   113→.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+   114→.pod-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px 10px;text-align:center;position:relative;overflow:hidden;transition:transform .2s;}
+   115→.pod-card:hover{transform:translateY(-3px)}
+   116→.pod-card.p1{border-color:rgba(245,200,66,.4);background:rgba(20,15,0,.8)}
+   117→.pod-card.p2{border-color:rgba(154,176,200,.3)}
+   118→.pod-card.p3{border-color:rgba(196,122,58,.25);background:rgba(15,10,5,.8)}
+   119→.pod-card::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;}
+   120→.p1::before{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold))}
+   121→.p2::before{background:linear-gradient(90deg,#7a9bc0,#b0c8e0,#7a9bc0)}
+   122→.p3::before{background:linear-gradient(90deg,#8a5c3a,#c47a3a,#8a5c3a)}
+   123→.pod-medal{font-size:26px;margin-bottom:6px}.pod-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+   124→.pod-pts{font-family:'Bebas Neue',cursive;font-size:44px;letter-spacing:1px;color:var(--gold2);line-height:1;}
+   125→.pod-lbl{font-size:10px;color:var(--muted);margin-bottom:8px}
+   126→.pod-prize{font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold);background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.2);border-radius:8px;padding:4px 10px;margin-bottom:8px;display:inline-block;}
+   127→.pod-stats{display:flex;justify-content:center;gap:10px;padding-top:8px;border-top:1px solid var(--border)}
+   128→.pod-stat{font-size:10px;color:var(--muted);text-align:center}
+   129→.pod-stat span{display:block;font-size:13px;font-weight:700;color:var(--text)}
+   130→
+   131→/* TABLA */
+   132→.rank-tbl{width:100%;border-collapse:collapse;margin-top:4px}
+   133→.rank-tbl th{font-size:10px;color:var(--muted);font-weight:700;text-align:left;padding:7px 10px;border-bottom:1px solid var(--border);letter-spacing:.5px;text-transform:uppercase;}
+   134→.rank-tbl td{font-size:13px;padding:9px 10px;border-bottom:1px solid rgba(30,58,95,.3);color:var(--text)}
+   135→.rank-tbl tr:hover td{background:rgba(255,255,255,.02)}
+   136→.pos-b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;font-size:11px;font-weight:700;background:rgba(30,58,95,.6);color:var(--muted);}
+   137→.pos-1{background:var(--gold);color:#1a0800}.pos-2{background:var(--silver);color:#0a1628}.pos-3{background:var(--bronze);color:#0a0800}
+   138→.bar-w{height:5px;background:rgba(30,58,95,.8);border-radius:3px;margin-top:3px;min-width:60px}
+   139→.bar-f{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--neon),var(--purple));transition:width .5s}
+   140→.bar-gold{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+   141→
+   142→/* HONORES */
+   143→.honores-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px;}
+   144→.honor-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;text-align:center;transition:transform .2s;position:relative;overflow:hidden;}
+   145→.honor-card:hover{transform:translateY(-2px)}
+   146→.honor-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;}
+   147→.honor-sniper::after{background:linear-gradient(90deg,var(--green),#00d46a)}
+   148→.honor-racha::after{background:linear-gradient(90deg,var(--red),#ff9f58)}
+   149→.honor-goleador::after{background:linear-gradient(90deg,var(--neon),var(--purple))}
+   150→.honor-consistente::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+   151→.honor-predictor::after{background:linear-gradient(90deg,var(--purple),#b080ff)}
+   152→.honor-ironico::after{background:linear-gradient(90deg,#ff6b9d,var(--red))}
+   153→.honor-emoji{font-size:32px;margin-bottom:8px}.honor-title{font-family:'Bebas Neue',cursive;font-size:14px;letter-spacing:1px;color:var(--text);margin-bottom:4px;}
+   154→.honor-winner{font-size:12px;font-weight:700;color:var(--gold);margin-bottom:4px}.honor-desc{font-size:10px;color:var(--muted);line-height:1.4}.honor-empty{font-size:10px;color:rgba(106,138,173,.4);font-style:italic}
+   155→
+   156→/* CERT MODAL */
+   157→.cert-modal{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;}
+   158→.cert-modal.open{display:flex}
+   159→.cert-box{background:#050d1a;border:2px solid var(--gold);border-radius:24px;padding:32px 24px;max-width:440px;width:100%;text-align:center;position:relative;box-shadow:0 0 60px rgba(245,200,66,.2);animation:certIn .4s ease;}
+   160→@keyframes certIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+   161→.cert-corner{position:absolute;width:40px;height:40px;border-color:var(--gold);border-style:solid;}
+   162→.cert-corner.tl{top:10px;left:10px;border-width:2px 0 0 2px;border-radius:6px 0 0 0}
+   163→.cert-corner.tr{top:10px;right:10px;border-width:2px 2px 0 0;border-radius:0 6px 0 0}
+   164→.cert-corner.bl{bottom:10px;left:10px;border-width:0 0 2px 2px;border-radius:0 0 0 6px}
+   165→.cert-corner.br{bottom:10px;right:10px;border-width:0 2px 2px 0;border-radius:0 0 6px 0}
+   166→.cert-logo{font-family:'Bebas Neue',cursive;font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:4px;}
+   167→.cert-title{font-family:'Bebas Neue',cursive;font-size:15px;letter-spacing:2px;color:var(--neon);margin-bottom:12px;}
+   168→.cert-emoji{font-size:56px;margin-bottom:10px}.cert-award{font-family:'Bebas Neue',cursive;font-size:32px;letter-spacing:1px;background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+   169→.cert-name{font-family:'Bebas Neue',cursive;font-size:42px;letter-spacing:2px;color:var(--text);margin-bottom:8px;}
+   170→.cert-desc{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+   171→.cert-pts{background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);border-radius:10px;padding:8px 16px;display:inline-block;font-family:'Bebas Neue',cursive;font-size:18px;color:var(--gold);margin-bottom:16px;}
+   172→.cert-date{font-size:10px;color:var(--muted);margin-bottom:16px}.cert-close{position:absolute;top:12px;right:16px;font-size:20px;cursor:pointer;color:var(--muted);background:none;border:none}
+   173→.cert-close:hover{color:var(--text)}
+   174→
+   175→/* PLAYERS */
+   176→.add-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+   177→.add-row input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:9px 14px;font-size:13px;font-family:'DM Sans',sans-serif;}
+   178→.add-row input::placeholder{color:var(--muted)}
+   179→.add-row input:focus{outline:none;border-color:rgba(0,220,255,.4)}
+   180→.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+   181→.p-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;transition:transform .2s;}
+   182→.p-card:hover{transform:translateY(-2px)}.p-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:6px}.p-stat{font-size:11px;color:var(--muted);margin-bottom:8px}
+   183→.p-card.me{border-color:rgba(0,220,255,.4);background:rgba(0,220,255,.05);}
+   184→
+   185→/* GRUPOS */
+   186→.g-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+   187→.g-tab{font-size:11px;font-weight:700;padding:5px 11px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;}
+   188→.g-tab.on{background:rgba(0,220,255,.15);color:var(--neon);border-color:rgba(0,220,255,.35)}
+   189→.grp-teams{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+   190→.team-pill{font-size:11px;font-weight:600;background:rgba(0,220,255,.06);border:1px solid rgba(0,220,255,.15);border-radius:20px;padding:4px 12px;color:var(--muted);}
+   191→
+   192→/* MATCH CARDS */
+   193→.m-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:8px;}
+   194→.m-card.done{border-left:3px solid var(--green)}
+   195→.m-card.locked{border-left:3px solid #ffa500}
+   196→.b-locked{background:rgba(255,165,0,.15);color:#ffa500;border:1px solid rgba(255,165,0,.3)}
+   197→.m-top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+   198→.m-date{font-size:10px;color:var(--muted);min-width:44px}.m-teams{flex:1;font-size:14px;font-weight:600;color:var(--text)}
+   199→.m-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px}
+   200→.b-pend{background:rgba(30,58,95,.8);color:var(--muted)}.b-done{background:rgba(0,255,157,.12);color:var(--green);border:1px solid rgba(0,255,157,.25)}
+   201→.res-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+   202→.s-in{width:48px;background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:8px;color:var(--text);text-align:center;padding:5px;font-size:14px;font-family:'JetBrains Mono',monospace;}
+   203→.s-in:focus{outline:none;border-color:rgba(0,220,255,.4)}
+   204→.s-sep{color:var(--muted);font-size:16px;font-weight:700}
+   205→.pred-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:4px;margin-top:8px}
+   206→.pred-cell{background:rgba(10,20,40,.7);border:1px solid var(--border);border-radius:8px;padding:6px 8px;}
+   207→.pred-cell.mine{border-color:rgba(0,220,255,.35);background:rgba(0,220,255,.05);}
+   208→.pred-name{font-size:10px;color:var(--muted);margin-bottom:2px;font-weight:600}.pred-val{font-size:12px;font-weight:700;color:var(--text);font-family:'JetBrains Mono',monospace}
+   209→.pred-in{width:100%;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:11px;padding:2px 0;margin-top:2px;outline:none;font-family:'JetBrains Mono',monospace;}
+   210→.pred-in:focus{border-color:var(--neon)}.pred-in::placeholder{color:rgba(106,138,173,.4)}
+   211→
+   212→/* ELIM */
+   213→.phase-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px}
+   214→.phase-name{font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:1px;color:var(--gold)}
+   215→.phase-info{font-size:10px;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:3px 10px;}
+   216→.elim-note{font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+   217→
+   218→/* RULES */
+   219→.rules-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px}
+   220→.rule-row{display:flex;align-items:flex-start;gap:12px;padding:9px 0;border-bottom:1px solid rgba(30,58,95,.4)}
+   221→.rule-row:last-child{border-bottom:none}.rule-pts{min-width:48px;text-align:center}
+   222→.rule-num{font-family:'Bebas Neue',cursive;font-size:28px;color:var(--gold2)}.rule-lbl{font-size:10px;color:var(--muted)}
+   223→.rule-txt{font-size:12px;color:var(--text);padding-top:3px}.rule-txt em{display:block;color:var(--muted);font-style:normal;font-size:11px;margin-top:2px}
+   224→.how-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;font-size:12px;color:var(--text);line-height:2}
+   225→.wsp-area{background:#030810;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:12px;color:var(--text);white-space:pre-wrap;font-family:'JetBrains Mono',monospace;line-height:1.6;max-height:200px;overflow-y:auto;margin-top:10px;display:none;}
+   226→.copy-btn{background:rgba(0,255,157,.12);border:1px solid rgba(0,255,157,.3);border-radius:8px;color:var(--green);padding:7px 16px;font-size:12px;cursor:pointer;margin-top:8px;display:none;font-family:'DM Sans',sans-serif;font-weight:700;}
+   227→.copy-btn:hover{background:rgba(0,255,157,.22)}
+   228→select{background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 10px;font-size:13px;font-family:'DM Sans',sans-serif;}
+   229→
+   230→/* ADMIN PANEL */
+   231→.admin-only{display:none}.is-admin .admin-only{display:block}
+   232→.admin-panel{background:rgba(245,200,66,.05);border:1px solid rgba(245,200,66,.2);border-radius:12px;padding:12px;margin-bottom:10px;}
+   233→.admin-hint{font-size:11px;color:rgba(245,200,66,.6);margin-bottom:8px;font-weight:600;}
+   234→
+   235→/* GOAL POP */
+   236→.goal-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:5rem;z-index:99999;pointer-events:none;animation:goalAnim 1.8s ease forwards;}
+   237→@keyframes goalAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-10deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.3) rotate(5deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2) rotate(10deg)}}
+   238→
+   239→.tag{font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:20px}
+   240→.tag-gold{background:rgba(245,200,66,.12);color:var(--gold);border:1px solid rgba(245,200,66,.25)}
+   241→
+   242→@media(max-width:480px){
+   243→  .podium{grid-template-columns:1fr 1fr;gap:8px}.podium .pod-card:first-child{grid-column:1/-1}
+   244→  .prize-splits{grid-template-columns:1fr 1fr 1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.honores-grid{grid-template-columns:1fr 1fr}
+   245→}
+   246→</style>
+   247→</head>
+   248→<body>
+   249→
+   250→<!-- LOGIN MODAL -->
+   251→<div class="name-modal" id="nameModal">
+   252→  <div class="name-box">
+   253→    <h2>⚽ Super Mundial 2026 - El Emperador</h2>
+   254→
+   255→    <!-- Selector de modo -->
+   256→    <div style="display:flex;gap:6px;margin-bottom:18px;background:rgba(0,0,0,.3);border-radius:12px;padding:4px;">
+   257→      <button id="tab-player" onclick="switchLoginTab('player')"
+   258→        style="flex:1;padding:8px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;cursor:pointer;background:rgba(0,220,255,.2);color:var(--neon);">
+   259→        👤 Soy jugador
+   260→      </button>
+   261→      <button id="tab-admin" onclick="switchLoginTab('admin')"
+   262→        style="flex:1;padding:8px;border-radius:8px;border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;cursor:pointer;background:transparent;color:var(--muted);">
+   263→        👑 Soy admin
+   264→      </button>
+   265→    </div>
+   266→
+   267→    <!-- Formulario jugador -->
+   268→    <div id="login-player">
+   269→      <p>Ingresá tu nombre para guardar tus predicciones sincronizadas con todos.</p>
+   270→      <input type="text" id="nameInput" placeholder="Tu nombre..." maxlength="20" autocomplete="off"/>
+   271→      <button class="btn" style="width:100%;margin-top:4px" onclick="setMyName()">Entrar al JUEGO →</button>
+   272→      <div style="margin-top:10px;font-size:10px;color:var(--muted)">Si ya participaste, ingresá el mismo nombre.</div>
+   273→    </div>
+   274→
+   275→    <!-- Formulario admin -->
+   276→    <div id="login-admin" style="display:none">
+   277→      <p>Acceso exclusivo para el organizador del Juego</p>
+   278→      <input type="text" id="adminUser" placeholder="Usuario admin..." maxlength="30" autocomplete="off" style="margin-bottom:8px"/>
+   279→      <input type="password" id="adminPass" placeholder="Contraseña..." maxlength="50" autocomplete="off"/>
+   280→      <div id="adminErr" style="font-size:11px;color:var(--red);margin-top:6px;display:none">❌ Usuario o contraseña incorrectos</div>
+   281→      <button class="btn-gold" style="width:100%;margin-top:10px" onclick="loginAdmin()">Entrar como Admin 👑</button>
+   282→    </div>
+   283→  </div>
+   284→</div>
+   285→
+   286→<!-- CERT MODAL -->
+   287→<div class="cert-modal" id="certModal">
+   288→  <div class="cert-box" id="certBox">
+   289→    <div class="cert-corner tl"></div><div class="cert-corner tr"></div>
+   290→    <div class="cert-corner bl"></div><div class="cert-corner br"></div>
+   291→    <button class="cert-close" onclick="closeCert()">✕</button>
+   292→    <div class="cert-logo">Super MUNDIAL 2026 - El Emperador</div>
+   293→    <div class="cert-title">✦ CERTIFICADO DE HONOR ✦</div>
+   294→    <div class="cert-emoji" id="certEmoji">🏆</div>
+   295→    <div class="cert-award" id="certAward">PREMIO</div>
+   296→    <div class="cert-name" id="certName">JUGADOR</div>
+   297→    <div class="cert-desc" id="certDesc">Descripción</div>
+   298→    <div class="cert-pts" id="certPts">0 PTS</div>
+   299→    <div class="cert-date" id="certDate"></div>
+   300→    <button class="btn-gold" onclick="closeCert()">🏆 Cerrar certificado</button>
+   301→  </div>
+   302→</div>
+   303→
+   304→<!-- SYNC BAR -->
+   305→<div class="sync-bar loading" id="syncBar">
+   306→  <div class="sync-dot"></div>
+   307→  <span id="syncMsg">Conectando con Firebase...</span>
+   308→</div>
+   309→
+   310→<!-- HEADER (con botón Reiniciar oculto para no-admin) -->
+   311→<div class="hdr">
+   312→  <div>
+   313→    <div class="hdr-logo">⚽ Super Mundial 2026 - El Emperador</div>
+   314→    <div class="hdr-sub" id="hdr-sub">11 Jun – 19 Jul · 104 partidos · 12 grupos</div>
+   315→  </div>
+   316→  <div class="hdr-right">
+   317→    <span class="hdr-user" id="hdrUser" onclick="changeUser()">👤 ...</span>
+   318→    <button class="btn-danger admin-only" onclick="resetResultados()">🔄 Reiniciar</button>
+   319→  </div>
+   320→</div>
+   321→
+   322→<!-- TABS -->
+   323→<div class="tabs">
+   324→  <button class="tab on"  onclick="goTab('ranking')">📊 Tabla</button>
+   325→  <button class="tab"     onclick="goTab('dashboard')">🏦 Pozo</button>
+   326→  <button class="tab"     onclick="goTab('honores')">🏅 Honores</button>
+   327→  <button class="tab"     onclick="goTab('players')">👥 Jugadores</button>
+   328→  <button class="tab"     onclick="goTab('grupos')">🌍 Grupos</button>
+   329→  <button class="tab"     onclick="goTab('elim')">🔥 Eliminatorias</button>
+   330→  <button class="tab"     onclick="goTab('rules')">📋 Reglas</button>
+   331→  <button class="tab"     onclick="goTab('equipos')">📈 Equipos</button>
+   332→  <button class="tab"     onclick="goTab('auditoria')">🔍 Auditoría</button>
+   333→</div>
+   334→
+   335→<div id="sec-ranking"   class="sec on"></div>
+   336→<div id="sec-dashboard" class="sec"></div>
+   337→<div id="sec-honores"   class="sec"></div>
+   338→<div id="sec-players"   class="sec"></div>
+   339→<div id="sec-grupos"    class="sec"></div>
+   340→<div id="sec-elim"      class="sec"></div>
+   341→<div id="sec-rules"     class="sec"></div>
+   342→<div id="sec-equipos"   class="sec"></div>
+   343→<div id="sec-auditoria" class="sec"></div>
+   344→
+   345→<!-- FIREBASE SDK -->
+   346→<script type="module">
+   347→import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+   348→import { getFirestore, doc, getDoc, setDoc, onSnapshot, updateDoc, collection, getDocs, addDoc, query, orderBy, limit }
+   349→  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+   350→
+   351→// ⚠️  INSTRUCCIONES DE SEGURIDAD:
+   352→// 1. Restringí esta key en: console.cloud.google.com/apis/credentials
+   353→//    → Editar key → Referentes HTTP → agregar tu dominio github.io
+   354→// 2. La API key de Firebase es pública por diseño, pero la restricción
+   355→//    de dominio evita que alguien la use desde otro sitio.
+   356→const firebaseConfig = {
+   357→  apiKey: "AIzaSyDIh-TVKSA6rDH5xCrpZJWIBfWQvj3UMn8",
+   358→  authDomain: "juego-mundial.firebaseapp.com",
+   359→  projectId: "juego-mundial",
+   360→  storageBucket: "juego-mundial.firebasestorage.app",
+   361→  messagingSenderId: "1003743618755",
+   362→  appId: "1:1003743618755:web:949e16c6e4bc940e9ca476"
+   363→};
+   364→
+   365→// ══════════════════════════════════════════════════
+   366→//  🔐 CREDENCIALES DEL ADMINISTRADOR
+   367→//  
+   368→// ══════════════════════════════════════════════════
+   369→const ADMIN_USER = "admin";          // ← tu usuario admin
+   370→const ADMIN_PASS = "Mundial2026!";   // ← tu contraseña admin
+   371→
+   372→const app  = initializeApp(firebaseConfig);
+   373→const db   = getFirestore(app);
+   374→
+   375→// ─── COLECCIONES ───────────────────────────────────────────
+   376→// doc: "estado/main"  → { players, pozo, gM, eM }
+   377→//   gM / eM: { [matchId]: { t1,t2,date,g1,g2 } }        (solo admin escribe)
+   378→// doc: "predicciones/{player}/{matchId}" → { g1, g2 }    (cada uno escribe las suyas)
+   379→
+   380→const MAIN_REF = doc(db, "estado", "main");
+   381→
+   382→// ─── ESTADO LOCAL ─────────────────────────────────────────
+   383→window.S = { players:[], gM:{}, eM:{}, pozo:{monto:0,aporte:0} };
+   384→window.PREDS = {};
+   385→window.myName = null;
+   386→window.isAdmin = false;
+   387→
+   388→// ─── DATOS ESTÁTICOS ──────────────────────────────────────
+   389→const GROUPS={A:['🇲🇽 México','🇿🇦 Sudáfrica','🇰🇷 Corea del Sur','🇨🇿 Chequia'],B:['🇨🇦 Canadá','🇨🇭 Suiza','🇶🇦 Qatar','🇧🇦 Bosnia'],C:['🇧🇷 Brasil','🇲🇦 Marruecos','🇭🇹 Haití','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia'],D:['🇺🇸 Estados Unidos','🇵🇾 Paraguay','🇦🇺 Australia','🇹🇷 Turquía'],E:['🇩🇪 Alemania','🇨🇼 Curazao','🇨🇮 Costa de Marfil','🇪🇨 Ecuador'],F:['🇳🇱 Países Bajos','🇯🇵 Japón','🇹🇳 Túnez','🇸🇪 Suecia'],G:['🇧🇪 Bélgica','🇪🇬 Egipto','🇮🇷 Irán','🇳🇿 Nueva Zelanda'],H:['🇪🇸 España','🇨🇻 Cabo Verde','🇸🇦 Arabia Saudita','🇺🇾 Uruguay'],I:['🇫🇷 Francia','🇸🇳 Senegal','🇳🇴 Noruega','🇮🇶 Iraq'],J:['🇦🇷 Argentina','🇩🇿 Argelia','🇦🇹 Austria','🇯🇴 Jordania'],K:['🇵🇹 Portugal','🇨🇴 Colombia','🇺🇿 Uzbekistán','🇨🇩 DR Congo'],L:['🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra','🇭🇷 Croacia','🇬🇭 Ghana','🇵🇦 Panamá']};
+   390→const GM={A:[['11 Jun','🇲🇽 México','🇿🇦 Sudáfrica'],['11 Jun','🇰🇷 Corea del Sur','🇨🇿 Chequia'],['18 Jun','🇨🇿 Chequia','🇿🇦 Sudáfrica'],['18 Jun','🇲🇽 México','🇰🇷 Corea del Sur'],['24 Jun','🇨🇿 Chequia','🇲🇽 México'],['24 Jun','🇿🇦 Sudáfrica','🇰🇷 Corea del Sur']],B:[['12 Jun','🇨🇦 Canadá','🇧🇦 Bosnia'],['13 Jun','🇶🇦 Qatar','🇨🇭 Suiza'],['18 Jun','🇨🇭 Suiza','🇧🇦 Bosnia'],['18 Jun','🇨🇦 Canadá','🇶🇦 Qatar'],['24 Jun','🇨🇭 Suiza','🇨🇦 Canadá'],['24 Jun','🇧🇦 Bosnia','🇶🇦 Qatar']],C:[['13 Jun','🇭🇹 Haití','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia'],['13 Jun','🇧🇷 Brasil','🇲🇦 Marruecos'],['19 Jun','🇧🇷 Brasil','🇭🇹 Haití'],['19 Jun','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia','🇲🇦 Marruecos'],['24 Jun','🏴󠁧󠁢󠁳󠁣󠁴󠁿 Escocia','🇧🇷 Brasil'],['24 Jun','🇲🇦 Marruecos','🇭🇹 Haití']],D:[['12 Jun','🇺🇸 Estados Unidos','🇵🇾 Paraguay'],['14 Jun','🇦🇺 Australia','🇹🇷 Turquía'],['19 Jun','🇹🇷 Turquía','🇵🇾 Paraguay'],['19 Jun','🇺🇸 Estados Unidos','🇦🇺 Australia'],['25 Jun','🇹🇷 Turquía','🇺🇸 Estados Unidos'],['25 Jun','🇵🇾 Paraguay','🇦🇺 Australia']],E:[['14 Jun','🇨🇮 Costa de Marfil','🇪🇨 Ecuador'],['14 Jun','🇩🇪 Alemania','🇨🇼 Curazao'],['20 Jun','🇩🇪 Alemania','🇨🇮 Costa de Marfil'],['20 Jun','🇪🇨 Ecuador','🇨🇼 Curazao'],['25 Jun','🇨🇼 Curazao','🇨🇮 Costa de Marfil'],['25 Jun','🇪🇨 Ecuador','🇩🇪 Alemania']],F:[['14 Jun','🇳🇱 Países Bajos','🇯🇵 Japón'],['14 Jun','🇸🇪 Suecia','🇹🇳 Túnez'],['20 Jun','🇳🇱 Países Bajos','🇸🇪 Suecia'],['21 Jun','🇹🇳 Túnez','🇯🇵 Japón'],['25 Jun','🇯🇵 Japón','🇸🇪 Suecia'],['25 Jun','🇹🇳 Túnez','🇳🇱 Países Bajos']],G:[['15 Jun','🇮🇷 Irán','🇳🇿 Nueva Zelanda'],['15 Jun','🇧🇪 Bélgica','🇪🇬 Egipto'],['21 Jun','🇧🇪 Bélgica','🇮🇷 Irán'],['21 Jun','🇳🇿 Nueva Zelanda','🇪🇬 Egipto'],['26 Jun','🇪🇬 Egipto','🇮🇷 Irán'],['26 Jun','🇳🇿 Nueva Zelanda','🇧🇪 Bélgica']],H:[['15 Jun','🇸🇦 Arabia Saudita','🇺🇾 Uruguay'],['15 Jun','🇪🇸 España','🇨🇻 Cabo Verde'],['21 Jun','🇺🇾 Uruguay','🇨🇻 Cabo Verde'],['21 Jun','🇪🇸 España','🇸🇦 Arabia Saudita'],['26 Jun','🇨🇻 Cabo Verde','🇸🇦 Arabia Saudita'],['26 Jun','🇺🇾 Uruguay','🇪🇸 España']],I:[['16 Jun','🇫🇷 Francia','🇸🇳 Senegal'],['16 Jun','🇮🇶 Iraq','🇳🇴 Noruega'],['22 Jun','🇳🇴 Noruega','🇸🇳 Senegal'],['22 Jun','🇫🇷 Francia','🇮🇶 Iraq'],['26 Jun','🇳🇴 Noruega','🇫🇷 Francia'],['26 Jun','🇸🇳 Senegal','🇮🇶 Iraq']],J:[['16 Jun','🇦🇷 Argentina','🇩🇿 Argelia'],['17 Jun','🇦🇹 Austria','🇯🇴 Jordania'],['22 Jun','🇦🇷 Argentina','🇦🇹 Austria'],['22 Jun','🇯🇴 Jordania','🇩🇿 Argelia'],['27 Jun','🇩🇿 Argelia','🇦🇹 Austria'],['27 Jun','🇯🇴 Jordania','🇦🇷 Argentina']],K:[['17 Jun','🇵🇹 Portugal','🇨🇩 DR Congo'],['17 Jun','🇺🇿 Uzbekistán','🇨🇴 Colombia'],['23 Jun','🇵🇹 Portugal','🇺🇿 Uzbekistán'],['23 Jun','🇨🇴 Colombia','🇨🇩 DR Congo'],['27 Jun','🇨🇴 Colombia','🇵🇹 Portugal'],['27 Jun','🇨🇩 DR Congo','🇺🇿 Uzbekistán']],L:[['17 Jun','🇬🇭 Ghana','🇵🇦 Panamá'],['17 Jun','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra','🇭🇷 Croacia'],['23 Jun','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra','🇬🇭 Ghana'],['23 Jun','🇵🇦 Panamá','🇭🇷 Croacia'],['27 Jun','🇵🇦 Panamá','🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra'],['27 Jun','🇭🇷 Croacia','🇬🇭 Ghana']]};
+   391→const EROUNDS=[{id:'r32',name:'32avos de final',dates:'28 Jun – 3 Jul',count:16},{id:'r16',name:'Octavos de final',dates:'6 – 9 Jul',count:8},{id:'qf',name:'Cuartos de final',dates:'11 – 12 Jul',count:4},{id:'sf',name:'Semifinales',dates:'14 – 15 Jul',count:2},{id:'tp',name:'3er puesto',dates:'18 Jul',count:1},{id:'fin',name:'Gran Final 🏆',dates:'19 Jul · MetLife NJ',count:1}];
+   392→window.GROUPS=GROUPS; window.GM=GM; window.EROUNDS=EROUNDS;
+   393→
+   394→// ─── HELPERS ──────────────────────────────────────────────
+   395→function setSyncBar(state, msg){
+   396→  const bar=document.getElementById('syncBar');
+   397→  bar.className='sync-bar '+state;
+   398→  document.getElementById('syncMsg').textContent=msg;
+   399→}
+   400→
+
+[showing lines 1-400 of 2658; use offset=401 with limit to continue reading]
