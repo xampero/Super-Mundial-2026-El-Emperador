@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { useGame } from '@/hooks/useGame';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,15 +21,42 @@ export function LoginModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[9998] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[9998] flex items-center justify-center p-4 overflow-y-auto"
       style={{ background: 'rgba(0,0,0,.88)', backdropFilter: 'blur(12px)' }}
     >
+      {/* Trophy background image */}
+      <div className="absolute inset-0 pointer-events-none opacity-25 flex items-center justify-center">
+        <Image
+          src="/trophy-hero.png"
+          alt=""
+          fill
+          style={{ objectFit: 'cover', objectPosition: 'center' }}
+          priority
+        />
+      </div>
+
       <div
-        className="w-full max-w-[380px] rounded-[20px] p-7 text-center"
-        style={{ background: '#080f1c', border: '1px solid var(--edge)' }}
+        className="relative w-full max-w-[380px] rounded-[20px] p-7 text-center"
+        style={{
+          background: 'rgba(8,15,28,.95)',
+          border: '1px solid var(--edge)',
+          boxShadow: '0 8px 40px rgba(0,0,0,.6)',
+        }}
       >
+        {/* Trophy logo at top */}
+        <div className="flex justify-center mb-3">
+          <Image
+            src="/trophy-hero.png"
+            alt="Trofeo Mundial 2026"
+            width={90}
+            height={90}
+            className="rounded-full"
+            style={{ border: '2px solid rgba(245,200,66,.4)', boxShadow: '0 0 24px rgba(245,200,66,.25)' }}
+            priority
+          />
+        </div>
         <h2 className="font-display text-3xl tracking-wider text-gold-metallic mb-2">
-          ⚽ Super Mundial 2026
+          Super Mundial 2026
         </h2>
         <p className="text-xs text-muted-ink mb-5">— El Emperador —</p>
 

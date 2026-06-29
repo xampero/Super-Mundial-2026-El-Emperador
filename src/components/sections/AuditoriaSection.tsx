@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useGame } from '@/hooks/useGame';
-import { pts } from '@/lib/scoring';
+import { pts, getMultiplicador } from '@/lib/scoring';
 
 type FilterKey = 'all' | 'pred_nueva' | 'pred_cambio' | 'pred_borrada' | 'resultado' | 'lock';
 
@@ -309,26 +309,31 @@ function LockedMatchBlock({
               </div>
             );
           }
+          // pts() already returns base × factor. Use base to classify.
           const v = isDone ? pts(mid, pred, m.g1, m.g2) : null;
           let cls = '';
           let label = '';
           let col = 'var(--muted-ink)';
-          if (v === 5) {
-            cls = 'rgba(245,200,66,.5)';
-            col = 'var(--gold)';
-            label = '🎯 5 pts';
-          } else if (v === 3) {
-            cls = 'rgba(0,255,157,.4)';
-            col = 'var(--pitch-green)';
-            label = '✓ 3 pts';
-          } else if (v === 1) {
-            cls = 'rgba(0,220,255,.3)';
-            col = 'var(--neon)';
-            label = '✓ 1 pt';
-          } else if (v === 0) {
-            cls = 'rgba(255,79,106,.3)';
-            col = 'var(--fire)';
-            label = '✗ 0 pts';
+          if (v !== null) {
+            const factor = getMultiplicador(mid);
+            const base = factor > 0 ? v / factor : v;
+            if (base === 5) {
+              cls = 'rgba(245,200,66,.5)';
+              col = 'var(--gold)';
+              label = `🎯 ${v} pts`;
+            } else if (base === 3) {
+              cls = 'rgba(0,255,157,.4)';
+              col = 'var(--pitch-green)';
+              label = `✓ ${v} pts`;
+            } else if (base === 1) {
+              cls = 'rgba(0,220,255,.3)';
+              col = 'var(--neon)';
+              label = `✓ ${v} pt${v !== 1 ? 's' : ''}`;
+            } else {
+              cls = 'rgba(255,79,106,.3)';
+              col = 'var(--fire)';
+              label = '✗ 0 pts';
+            }
           } else {
             cls = 'rgba(255,165,0,.3)';
             label = '🔒';

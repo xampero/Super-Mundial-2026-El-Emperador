@@ -16,7 +16,7 @@ import {
   limit as fbLimit,
 } from 'firebase/firestore';
 import { db, MAIN_REF, AUDIT_COL, ADMIN_USER, ADMIN_PASS } from '@/lib/firebase';
-import { buildInitialMatches } from '@/data/tournament';
+import { buildInitialMatches, R32_CROSSES } from '@/data/tournament';
 import type {
   GameState,
   Predictions,
@@ -176,6 +176,12 @@ export const useGame = create<Store>((set, get) => ({
         set({ S: nextS });
 
         await loadAllPreds(nextS.players, set);
+
+        // Migrate R32 crosses: if the admin is logged in and any e_r32_*
+        // match in Firebase doesn't match the official confirmed cross,
+        // push the correction. This runs on every snapshot but only writes
+        // when there's an actual mismatch.
+        migrateR32Crosses(nextS.eM, get().isAdmin);
 
         set({ sync: 'ok', syncMsg: 'Sincronizado en tiempo real ✓' });
 
@@ -379,5 +385,41 @@ async function logAudit(
     });
   } catch (e) {
     console.warn('Audit log failed:', e);
+  }
+}
+
+/**
+ * Migrate R32 crosses: overwrite t1/t2/date for any e_r32_* match in
+ * Firebase that doesn't match the official confirmed cross. Only the
+ * admin writes; non-admins silently skip. Idempotent — only writes
+ * when there's an actual mismatch.
+ */
+async function migrateR32Crosses(
+  eM: Record<string, any>,
+  isAdmin: boolean
+) {
+  if (!isAdmin) return;
+  const updates: Record<string, any> = {};
+  let needsUpdate = false;
+  R32_CROSSES.forEach((cross, i) => {
+    const key = `e_r32_${i}`;
+    const current = eM[key];
+    if (!current) return;
+    const mismatch =
+      current.t1 !== cross.t1 || current.t2 !== cross.t2 || current.date !== cross.date;
+    if (mismatch) {
+      updates[`eM.${key}.t1`] = cross.t1;
+      updates[`eM.${key}.t2`] = cross.t2;
+      updates[`eM.${key}.date`] = cross.date;
+      needsUpdate = true;
+    }
+  });
+  if (needsUpdate) {
+    try {
+      await updateDoc(MAIN_REF, updates);
+      console.log('[migrateR32Crosses] Firebase actualizado con cruces oficiales.');
+    } catch (e) {
+      console.warn('[migrateR32Crosses] Error migrando:', e);
+    }
   }
 }

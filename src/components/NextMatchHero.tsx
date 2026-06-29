@@ -7,6 +7,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import { useGame } from '@/hooks/useGame';
 import { GM, EROUNDS, MATCH_TIMES } from '@/data/tournament';
 import { parseMatchDate } from '@/lib/dates';
@@ -180,7 +181,7 @@ export function NextMatchHero() {
       // Skip finalized matches (result loaded)
       if (x.m.data.g1 !== '' && x.m.data.g2 !== '') return false;
       // Skip undefined eliminations
-      if (x.m.t1 === 'Por definir' || x.m.t2 === 'Por definir') return false;
+      if (x.m.t1.startsWith('Por definir') || x.m.t2.startsWith('Por definir')) return false;
       return true;
     })
     .sort((a, b) => a.ko.getTime() - b.ko.getTime());
@@ -199,7 +200,7 @@ export function NextMatchHero() {
       const ko = matchKickoff(m.date, m.id);
       if (!ko) return false;
       if (ko.getTime() <= nowMs) return false;
-      return m.t1 === 'Por definir' || m.t2 === 'Por definir';
+      return m.t1.startsWith('Por definir') || m.t2.startsWith('Por definir');
     });
 
     return (
@@ -298,6 +299,18 @@ export function NextMatchHero() {
     >
       {/* Pitch lines overlay */}
       <div className="absolute inset-0 pitch-lines opacity-70 pointer-events-none" />
+
+      {/* Trophy watermark on the right side */}
+      <div className="absolute right-0 top-0 bottom-0 w-32 sm:w-40 opacity-15 pointer-events-none flex items-center justify-end overflow-hidden">
+        <Image
+          src="/trophy-hero.png"
+          alt=""
+          width={180}
+          height={180}
+          className="object-cover"
+          style={{ transform: 'translateX(20%)' }}
+        />
+      </div>
 
       {/* Glow accents */}
       <div

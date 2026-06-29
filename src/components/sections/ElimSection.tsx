@@ -21,7 +21,7 @@ export function ElimSection() {
           color: 'var(--muted-ink)',
         }}
       >
-        Los equipos se completan conforme se cargan los resultados de grupos. Multiplicadores de puntos: ×2 Octavos · ×3 Cuartos · ×4 Semis · ×5 Final.
+        🏆 ¡Cruces de 32avos de final confirmados! Ya puedes apostar en los partidos con ambos equipos definidos. Los que dicen "Por definir" esperan el resultado de los mejores terceros. Multiplicadores de puntos: ×2 Octavos · ×3 Cuartos · ×4 Semis · ×5 Final.
       </div>
 
       {EROUNDS.map((r) => {

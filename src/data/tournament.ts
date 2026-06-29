@@ -156,8 +156,35 @@ export const MATCH_TIMES: Record<string, string> = {
 };
 
 /**
+ * CRUCES CONFIRMADOS DE 16AVOS DE FINAL (32avos) — 16 partidos.
+ * Fixture oficial definitivo, fase de grupos ya cerrada (28/06/2026).
+ * Estos se usan como valor inicial para los partidos e_r32_* en lugar
+ * de "Por definir", y la migración del store los fuerza si Firebase
+ * todavía tiene datos viejos.
+ */
+export const R32_CROSSES: { t1: string; t2: string; date: string }[] = [
+  { t1: '🇿🇦 Sudáfrica', t2: '🇨🇦 Canadá', date: '28 Jun · 16:00 · Los Ángeles' },
+  { t1: '🇧🇷 Brasil', t2: '🇯🇵 Japón', date: '29 Jun · 14:00 · Houston' },
+  { t1: '🇩🇪 Alemania', t2: '🇵🇾 Paraguay', date: '29 Jun · 17:30 · Boston' },
+  { t1: '🇳🇱 Países Bajos', t2: '🇲🇦 Marruecos', date: '29 Jun · 22:00 · Monterrey' },
+  { t1: '🇨🇮 Costa de Marfil', t2: '🇳🇴 Noruega', date: '30 Jun · 14:00 · Dallas' },
+  { t1: '🇫🇷 Francia', t2: '🇸🇪 Suecia', date: '30 Jun · 18:00 · Nueva Jersey' },
+  { t1: '🇲🇽 México', t2: '🇪🇨 Ecuador', date: '30 Jun · 22:00 · México DF' },
+  { t1: '🏴󠁧󠁢󠁥󠁮󠁧󠁿 Inglaterra', t2: '🇨🇩 RD del Congo', date: '1 Jul · 13:00 · Atlanta' },
+  { t1: '🇧🇪 Bélgica', t2: '🇸🇳 Senegal', date: '1 Jul · 17:00 · Seattle' },
+  { t1: '🇺🇸 Estados Unidos', t2: '🇧🇦 Bosnia y Herzegovina', date: '1 Jul · 21:00 · San Francisco' },
+  { t1: '🇪🇸 España', t2: '🇦🇹 Austria', date: '2 Jul · 16:00 · Los Ángeles' },
+  { t1: '🇵🇹 Portugal', t2: '🇭🇷 Croacia', date: '2 Jul · 20:00 · Toronto' },
+  { t1: '🇨🇭 Suiza', t2: '🇩🇿 Argelia', date: '2 Jul · 23:59 · Vancouver' },
+  { t1: '🇦🇺 Australia', t2: '🇪🇬 Egipto', date: '3 Jul · 15:00 · Dallas' },
+  { t1: '🇦🇷 Argentina', t2: '🇨🇻 Cabo Verde', date: '3 Jul · 19:00 · Miami' },
+  { t1: '🇨🇴 Colombia', t2: '🇬🇭 Ghana', date: '3 Jul · 22:30 · Kansas City' },
+];
+
+/**
  * Build the initial set of empty matches for a fresh tournament.
  * Used when resetting the game or initializing Firestore.
+ * For the R32 round, uses the confirmed crosses above.
  */
 export function buildInitialMatches() {
   const gM: Record<string, { t1: string; t2: string; date: string; g1: ''; g2: '' }> = {};
@@ -170,14 +197,25 @@ export function buildInitialMatches() {
   );
   EROUNDS.forEach((r) => {
     for (let i = 0; i < r.count; i++) {
-      eM[`e_${r.id}_${i}`] = {
-        t1: 'Por definir',
-        t2: 'Por definir',
-        date: r.dates,
-        g1: '',
-        g2: '',
-        round: r.id,
-      };
+      if (r.id === 'r32' && R32_CROSSES[i]) {
+        eM[`e_${r.id}_${i}`] = {
+          t1: R32_CROSSES[i].t1,
+          t2: R32_CROSSES[i].t2,
+          date: R32_CROSSES[i].date,
+          g1: '',
+          g2: '',
+          round: r.id,
+        };
+      } else {
+        eM[`e_${r.id}_${i}`] = {
+          t1: 'Por definir',
+          t2: 'Por definir',
+          date: r.dates,
+          g1: '',
+          g2: '',
+          round: r.id,
+        };
+      }
     }
   });
   return { gM, eM };

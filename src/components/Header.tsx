@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useGame } from '@/hooks/useGame';
 import { TOURNAMENT_INFO } from '@/data/tournament';
 import { calcPozo } from '@/lib/scoring';
@@ -24,13 +25,23 @@ export function Header() {
         borderBottom: '1px solid var(--edge)',
       }}
     >
-      <div>
-        <div className="font-display text-2xl md:text-3xl tracking-wider text-neon-metallic leading-none">
-          ⚽ {TOURNAMENT_INFO.name}
-        </div>
-        <div className="text-[11px] text-muted-ink mt-0.5">
-          {S.players.length} jugadores · {played} partidos jugados · Pozo:{' '}
-          {pozo.total > 0 ? `Bs ${pozo.total.toLocaleString()}` : 'sin configurar'}
+      <div className="flex items-center gap-3">
+        <Image
+          src="/world-cup-logo.png"
+          alt="Mundial 2026"
+          width={40}
+          height={40}
+          className="rounded-lg flex-shrink-0 hidden sm:block"
+          style={{ border: '1px solid rgba(245,200,66,.3)' }}
+        />
+        <div>
+          <div className="font-display text-2xl md:text-3xl tracking-wider text-neon-metallic leading-none">
+            {TOURNAMENT_INFO.name}
+          </div>
+          <div className="text-[11px] text-muted-ink mt-0.5">
+            {S.players.length} jugadores · {played} partidos jugados · Pozo:{' '}
+            {pozo.total > 0 ? `Bs ${pozo.total.toLocaleString()}` : 'sin configurar'}
+          </div>
         </div>
       </div>
 

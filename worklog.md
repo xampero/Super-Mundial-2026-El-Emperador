@@ -184,3 +184,41 @@ Stage Summary:
 - 3 honores nuevos gracisos añadidos
 - Footer limpio
 - Eliminatorias: admin puede definir clasificados manualmente
+
+---
+Task ID: R4
+Agent: main (Z.ai Code)
+Task: Aplicar correcciones del HTML del usuario + añadir imágenes estilo FIFA
+
+Work Log:
+- Analicé las diferencias entre index.html (viejo) e index_1.html (corregido por el usuario). Encontré 5 correcciones clave.
+- Bug crítico de visualización de puntajes en eliminatorias: pts() ya devuelve base×factor, pero el código comparaba v (ya multiplicado) contra 5/3/1. En 32avos (×2), 3×2=6 caía en el else "0". Fix: calcular base = v/factor y comparar base contra 5/3/1, mostrando el puntaje real multiplicado (+6, +10, etc.). Corregido en MatchCard (badge, col, cellBg, ratingBadge) y AuditoriaSection.
+- R32_CROSSES: extraídos los 16 cruces confirmados de 32avos del HTML del usuario (Sudáfrica-Canadá, Brasil-Japón, Alemania-Paraguay, etc. con fechas y sedes reales). Agregados a tournament.ts.
+- buildInitialMatches actualizado: los partidos e_r32_* ahora se inicializan con los cruces reales en vez de "Por definir".
+- migrateR32Crosses: función añadida al store que, cuando el admin está logueado, sobrescribe t1/t2/date en Firebase si no coinciden con los cruces oficiales. Se ejecuta en cada snapshot, idempotente.
+- pend corregido: ahora usa startsWith('Por definir') para manejar variantes como "Por definir (3°...)". Aplicado en MatchCard y NextMatchHero.
+- Texto de eliminatorias actualizado: "🏆 ¡Cruces de 32avos de final confirmados! Ya puedes apostar en los partidos con ambos equipos definidos..."
+- Imágenes generadas con image-generation skill:
+  - /public/trophy-hero.png: trofeo del Mundial con fondo neón (estilo AAA.png del usuario)
+  - /public/world-cup-logo.png: logo del Mundial 2026 (estilo FIFA WORLD CUP 2026 CAN MEX USA)
+- Imágenes integradas:
+  - LoginModal: trofeo como fondo (opacity 25%) + trofeo circular arriba del título
+  - Header: logo del Mundial 2026 a la izquierda del título (40×40, oculto en móvil)
+  - NextMatchHero: trofeo como watermark en el lado derecho (opacity 15%)
+- Verificado con Agent Browser:
+  - Login: trofeo visible (confirmado por VLM)
+  - Hero: ahora muestra "PRÓXIMO PARTIDO — Inglaterra vs RD del Congo — FALTAN 02d 15h 42m" (cruce R32 confirmado)
+  - Header: logo del Mundial visible (confirmado por VLM)
+  - Eliminatorias: texto actualizado + 16 cruces reales cargados + Sudáfrica 0-1 Canadá muestra "Darth Vader 1–2 ✓ +6" (antes mostraba "0" — bug corregido)
+  - Auditoría: puntajes correctos ("🎯 5 pts", "✓ 3 pts", "✗ 0 pts")
+  - 73 partidos jugados (subió de 66 — la migración R32 cargó los partidos con resultados)
+  - Cliclé las 9 pestañas: 0 errores runtime, 0 errores de consola
+- Lint: 0 errores, 0 warnings
+- Firebase intacto, datos del usuario intactos
+
+Stage Summary:
+- 5 correcciones del HTML del usuario aplicadas a la versión React
+- Bug de visualización de puntajes en eliminatorias CORREGIDO (base = v/factor)
+- 16 cruces confirmados de 32avos cargados + migración automática
+- 2 imágenes generadas e integradas (trofeo + logo) en login, header y hero
+- Todo verificado en navegador con datos reales del usuario

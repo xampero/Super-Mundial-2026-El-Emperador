@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { useGame } from '@/hooks/useGame';
-import { pts } from '@/lib/scoring';
+import { pts, getMultiplicador } from '@/lib/scoring';
 import { GROUPS } from '@/data/tournament';
 import { relativeDayLabel, isUpcoming } from '@/lib/dates';
 import type { MatchData, MatchId } from '@/lib/types';
@@ -59,7 +59,8 @@ export function MatchCard({ id, m, isElim, groupBadge }: Props) {
 
   const done = m.g1 !== '' && m.g2 !== '';
   const locked = !!m.locked && !done;
-  const pend = isElim && (m.t1 === 'Por definir' || m.t2 === 'Por definir');
+  const pend =
+    isElim && (m.t1.startsWith('Por definir') || m.t2.startsWith('Por definir'));
   const myPred = (PREDS[myName || ''] || {})[id];
   const upcoming = isUpcoming(m.date);
   const dayLabel = relativeDayLabel(m.date);
@@ -75,11 +76,21 @@ export function MatchCard({ id, m, isElim, groupBadge }: Props) {
       ? 'fut-card-silver'
       : 'fut-card-bronze';
 
-  // My points on this match (for the rating badge)
+  // My points on this match (for the rating badge). pts() already returns
+  // base × factor; we use the base to classify the emoji/color.
   const myPts = done && myPred ? pts(id, myPred, m.g1, m.g2) : null;
+  const myBase = myPts !== null ? (() => {
+    const f = getMultiplicador(id);
+    return f > 0 ? myPts / f : myPts;
+  })() : null;
   const ratingBadge =
-    myPts !== null
-      ? { num: myPts, label: myPts === 5 ? '🎯' : 'PTS', color: myPts >= 3 ? 'var(--pitch-green)' : myPts >= 1 ? 'var(--gold)' : 'var(--fire)' }
+    myPts !== null && myBase !== null
+      ? {
+          num: myPts,
+          label: myBase === 5 ? '🎯' : 'PTS',
+          color:
+            myBase >= 3 ? 'var(--pitch-green)' : myBase >= 1 ? 'var(--gold)' : 'var(--fire)',
+        }
       : null;
 
   const t1 = splitFlag(m.t1);
@@ -388,34 +399,47 @@ export function MatchCard({ id, m, isElim, groupBadge }: Props) {
           {S.players.map((p) => {
             const pred = (PREDS[p] || {})[id];
             const isMe = p === myName;
+            // pts() already returns base × factor. To classify the badge
+            // (exacto / misma diferencia / solo ganador / nada) we need the
+            // BASE value (5/3/1/0), so we divide by the factor.
             let badge = '';
             let col = 'var(--muted-ink)';
+            let baseVal: number | null = null;
+            let realPts: number | null = null;
             if (done && pred) {
               const v = pts(id, pred, m.g1, m.g2);
-              if (v === 5) {
-                badge = ' 🎯';
-                col = 'var(--pitch-green)';
-              } else if (v === 3) {
-                badge = ' ✓';
-                col = 'var(--neon)';
-              } else if (v === 1) {
-                col = 'var(--gold)';
-              } else {
-                col = 'var(--fire)';
+              if (v !== null) {
+                realPts = v;
+                const factor = getMultiplicador(id);
+                baseVal = factor > 0 ? v / factor : v;
+                if (baseVal === 5) {
+                  badge = ` 🎯`;
+                  col = 'var(--pitch-green)';
+                } else if (baseVal === 3) {
+                  badge = ` ✓`;
+                  col = 'var(--neon)';
+                } else if (baseVal === 1) {
+                  badge = ` +`;
+                  col = 'var(--gold)';
+                } else {
+                  col = 'var(--fire)';
+                }
               }
             }
 
-            // Background tint based on points for done matches
+            // Background tint based on base points for done matches
             let cellBg = isMe ? 'rgba(0,220,255,.06)' : 'rgba(10,20,40,.6)';
             let cellBorder = isMe ? 'rgba(0,220,255,.35)' : 'var(--edge)';
-            if (done && pred) {
-              const v = pts(id, pred, m.g1, m.g2);
-              if (v === 5) {
+            if (done && pred && baseVal !== null) {
+              if (baseVal === 5) {
                 cellBg = 'rgba(245,200,66,.08)';
                 cellBorder = 'rgba(245,200,66,.4)';
-              } else if (v === 3) {
+              } else if (baseVal === 3) {
                 cellBg = 'rgba(0,255,157,.06)';
                 cellBorder = 'rgba(0,255,157,.3)';
+              } else if (baseVal === 1) {
+                cellBg = 'rgba(0,220,255,.05)';
+                cellBorder = 'rgba(0,220,255,.3)';
               }
             }
 
@@ -441,9 +465,9 @@ export function MatchCard({ id, m, isElim, groupBadge }: Props) {
                         {badge}
                       </span>
                     )}
-                    {pts(id, pred, m.g1, m.g2) !== null && (
+                    {realPts !== null && (
                       <span className="text-[10px] font-bold ml-auto font-mono-jet" style={{ color: col }}>
-                        +{pts(id, pred, m.g1, m.g2)}
+                        +{realPts}
                       </span>
                     )}
                   </div>
