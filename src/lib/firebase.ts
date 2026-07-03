@@ -24,6 +24,7 @@ export const firebaseConfig = {
   storageBucket: 'juego-mundial.firebasestorage.app',
   messagingSenderId: '1003743618755',
   appId: '1:1003743618755:web:949e16c6e4bc940e9ca476',
+  databaseURL: 'https://juego-mundial-default-rtdb.firebaseio.com',
 };
 
 // ══════════════════════════════════════════════════
